@@ -159,7 +159,7 @@ RS.OST = {
 RS.ulcBase = (B, s) => ({ o: RS.R.spline([[.45, 29], [.45, 22], [.45, 14], [.55, 9.4], [3.2, 7.6], [6.4, 7.2], [9.4, 9.2], [11.2, 13], [10.4, 19], [7.6, 25], [4.2, 29.4]], 6).concat([[.45, 29.4]]).map(q => [q[0] * s, q[1]]), h: [] });
 
 /* ================= LLC şeridi (bölge [s,t]) ================= */
-const LP = [[4.6, -9.6, 112.6], [2.3, -7.6, 116.4], [1.55, -5.6, 121.2], [2.1, -2.6, 125.2], [4.5, 2.4, 127.0], [8.9, 5.6, 123.9], [12.6, 7.9, 118.6], [14.9, 8.8, 112.4], [15.0, 8.4, 106.6]];
+const LP = [[4.5, -9.4, 112.5], [2.15, -7.15, 116.2], [1.55, -5.4, 121.1], [2.1, -2.6, 125.2], [4.5, 2.4, 127.0], [8.9, 5.6, 123.9], [12.6, 7.9, 118.6], [14.9, 8.8, 112.4], [15.0, 8.4, 106.6]];
 const LN = [[-1, 0, 0], [-1, 0, 0], [-1, -.1, .15], [-.75, -.35, .55], [.1, .2, .97], [.62, .3, .72], [.84, .3, .45], [.95, .28, .1], [.97, .2, -.1]];
 const LWK = [0, 5, 11, 17, 23.5, 30, 37, 43.5, 49.5], LW = [3.6, 4.4, 4.8, 5.4, 7.4, 10.6, 11.2, 9.2, 5];
 RS.LLC = { len: 49, dome: 23.5, half: s => interp(s, LWK, LW) / 2 };
@@ -190,6 +190,21 @@ RS.llcMap = (c, th = .5) => (s, t, o) => {
   for (let k = 0; k < 3; k++) { o[k] = q[k] + n[k] * th; o[k + 3] = q[k] - n[k] * th; }
 };
 
+/* Medial kruslar arası cep: strut ya da SEG konurken orta hattaki yumuşak doku greftin arkasına kadar diseke edilir.
+   Doku, krusların iç yüzünü ve greftin kaudal kenarını açıkta bırakacak derinliğe çekilir. Dönen f(p) noktayı yerinde değiştirir. */
+RS.pocket = D => {
+  const G = D.placed.filter(g => ['strut', 'seg'].includes(D.rol(g))); if (!G.length) return null;
+  const O = D.beds.strut.O, U = D.beds.strut.U, W = D.beds.strut.W, uw = p => [v.dot(v.sub(p, O), U), v.dot(v.sub(p, O), W)], q = [0, 0, 0, 0, 0, 0], SS = [4, 8, 12, 16, 20, 23.5];
+  const side = [1, -1].map(sg => { const mp = RS.llcMap(D.curves[sg > 0 ? 'L' : 'R']), K = [], T = { x0: [], w0: [], x1: [], w1: [] }; for (const s of SS) { const h = RS.LLC.half(s); mp(s, 0, q); K.push(uw(q)[0]); mp(s, h, q); T.x0.push(min(abs(q[0]), abs(q[3]))); T.w0.push(uw(q)[1]); mp(s, -h * .88, q); T.x1.push(min(abs(q[0]), abs(q[3]))); T.w1.push(uw(q)[1]); } return Object.assign(u => ({ x0: RS.interp(u, K, T.x0), w0: RS.interp(u, K, T.w0), x1: RS.interp(u, K, T.x1), w1: RS.interp(u, K, T.w1) }), { K }); });
+  /* greftin kaudal kenarı: u boyunca en küçük w; hx: orta hattan dış yüzüne uzaklık */
+  const EU = [], EW = []; let hx = .65; const out = G.map(g => { const ps = RS.pose(D.beds[g.place.bed], g.place); hx = max(hx, abs(ps.O[0]) + g.th / 2); return RS.R.resample([...g.r.o, g.r.o[0]], .5).map(a => uw(v.add(ps.O, v.add(v.mul(ps.U, a[0]), v.mul(ps.W, a[1]))))); }).flat();
+  const uD = (side[0].K[5] + side[1].K[5]) / 2; for (let u = -4; u <= 18; u++) { let w = 99; for (const e of out) if (abs(e[0] - u) < .8) w = min(w, e[1]); EU.push(u); EW.push(w); }
+  return p => {
+    const [u, w] = uw(p), ax = abs(p[0]); if (ax > 7 || u < -6 || u > uD + 4.5) return; const c = side[p[0] < 0 ? 1 : 0](u), e = RS.interp(u, EU, EW.map(k => k > 90 ? c.w0 : k)), deep = max(c.w0 + .3, min(e + 2.8, 9));
+    const hw = hx + .5, wall = lerp(c.w0 + .5, c.w1 + .5, clamp((ax - c.x0) / max(.3, c.x1 - c.x0))), tgt = lerp(deep, wall, smooth(hw, hw + .9, ax)), k = smooth(c.x1 + .5, c.x1 - .1, ax) * smooth(uD + 3.5, uD + 1, u); if (k <= 0) return; const d = max(0, tgt - w) * k, b = u > uD - 3 ? (uD - 3 - u) * .85 * k * smooth(3.4, 2, w) : 0; /* b: domlar arası sırt da geri çekilir, doku kendi üstüne katlanmaz */ p[1] += W[1] * d + U[1] * b; p[2] += W[2] * d + U[2] * b;
+  };
+};
+
 /* ================= Greft yatakları: düzlem + başlangıç duruşu ================= */
 /* her yatak: {O,U,W,N}: yerel (u,w) -> O+u*U+w*W, kalınlık N boyunca */
 RS.beds = (B, sep, tip) => {
@@ -204,7 +219,7 @@ RS.beds = (B, sep, tip) => {
     o['bat' + n] = { ad: yan + ' alar batten cebi', rol: 'batten', O: [s * 14.4, 9.4, 115.4], U: v.norm([s * .25, -.45, -.85]), W: v.norm([-s * .3, .85, -.45]), N: v.norm([s * .9, .3, .32]), s };
   }
   o.segC = { ad: 'Kaudal septum, uç uca (SEG)', rol: 'seg', O: [0, .5, 121.5], U: v.norm([0, -.35, .94]), W: v.norm([0, .94, .35]), N: [1, 0, 0], s: 0 };
-  o.strut = { ad: 'Medial kruslar arası (kolumellar strut)', rol: 'strut', O: [0, -4.4, 118.6], U: v.norm([0, .32, .95]), W: v.norm([0, .95, -.32]), N: [1, 0, 0], s: 0 };
+  o.strut = { ad: 'Medial kruslar arası (kolumellar strut)', rol: 'strut', O: B.disp([0, -6, 118.6], { tip: B.pre.tip }), U: v.norm([0, .32, .95]), W: v.norm([0, .95, -.32]), N: [1, 0, 0], s: 0 };
   o.shield = { ad: 'İnfratip lobül (shield)', rol: 'shield', O: v.add(c, [0, -.6, 1.6]), U: v.norm([0, .62, .78]), W: [1, 0, 0], N: v.norm([0, -.78, .62]), s: 0 };
   o.cap = { ad: 'Dom üstü (cap)', rol: 'cap', O: [0, dome[1] + .6, dome[2] + 1.0], U: [1, 0, 0], W: v.norm([0, .85, -.53]), N: v.norm([0, .53, .85]), s: 0 };
   o.onlay = { ad: 'Dorsum üstü (onlay)', rol: 'onlay', O: [0, mid, tip.Zn(mid) + .9], U: slope, W: [1, 0, 0], N: v.mul(perp, 1), s: 0 };

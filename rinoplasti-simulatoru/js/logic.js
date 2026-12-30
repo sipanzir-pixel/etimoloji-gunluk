@@ -67,7 +67,8 @@ RS.derive = (B, st) => {
   L.dors = y => { let d = -.8 * RS.Rat(st, y); for (const [a, b, t] of on) d += t * .85 * smooth(a - 2, a + 2, y) * smooth(b + 2, b - 2, y); return d; };
   const mids = ['L', 'R']; mids.forEach((sd, i) => { const mob = D.bone[sd].some(p => p.mob), m = mob ? st.mv[sd] : 0; L.bony[i] = m * .74; const sp = D.spr[sd], us = st.sut.some(q => (q.k === 'us' || q.k === 'gu') && (q.a.s === sd || q.b.s === sd)); D['mv' + sd] = us; D.coll = D.coll || {}; D.coll[sd] = st.sep[sd] && !us && !(sp && sp.ok && sp.fix); L.mid[i] = -.3 * max(0, m) + (sp ? sp.g.th * .6 : 0) - (D.coll[sd] ? 1.1 : 0); if (D.roof[sd] > 1) L.bony[i] -= .35 * min(2.4, D.roof[sd]); const w = D.llcW[sd], prot = placed.some(g => ['rim' + sd, 'lcs' + sd, 'bat' + sd].includes(g.place.bed)); D.prot = D.prot || {}; D.prot[sd] = prot; const weak = clamp((5.2 - w) / 3.5) * (prot ? .35 : 1); L.pinch[i] = 1.9 * weak; L.rim[i] = 1.5 * weak; });
   const asaDrop = RS.Rat(st, 10); if (D.hold < .3 && opened) L.supra = .35 + .1 * asaDrop; D.placed = placed; D.rol = rol; D.strut = RS.strut({ dorsal: B.sept0.dorsal.map(p => [min(p[0], D.Zn(p[1]) - .3 - 1.7 * smooth(21, 25, p[1])), p[1]]), caudal: B.sept0.caudal }, st.sept);
-  D.sig = { bone: JSON.stringify([D.bone, st.mv, D.medLim, st.R, D.km]), sept: JSON.stringify([st.sept, st.R]), ulc: JSON.stringify([st.ulc, D.ulcOut, st.R]), llc: JSON.stringify([st.llc, D.tip]), graft: JSON.stringify([st.grafts, D.dome, st.R]), skin: JSON.stringify([L, st.R, on]) };
+  D.pk = RS.pocket(D);
+  D.sig = { bone: JSON.stringify([D.bone, st.mv, D.medLim, st.R, D.km]), sept: JSON.stringify([st.sept, st.R]), ulc: JSON.stringify([st.ulc, D.ulcOut, st.R]), llc: JSON.stringify([st.llc, D.tip]), graft: JSON.stringify([st.grafts, D.dome, st.R]), skin: JSON.stringify([L, st.R, on, D.pk && [D.tip, D.placed.filter(g => ['strut', 'seg'].includes(rol(g))).map(g => [g.r, g.place, g.th])]]) };
   return D;
 };
 
