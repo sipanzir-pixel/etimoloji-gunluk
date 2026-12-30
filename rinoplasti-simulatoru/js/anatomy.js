@@ -1,0 +1,228 @@
+/* Anatomi: yüz, flep, iskelet yüzeyleri ve durumdan geometri üretimi. Birim mm; x hasta solu, y kraniyal, z anterior */
+{
+const { min, max, abs, sqrt, floor, ceil, round, PI, hypot, exp, cos, sin } = Math;
+const { clamp, lerp, smooth, interp, curve, v } = RS;
+const TIP = [0, 1, 130.8], TD = [0, -.79, .613], ND = [0, .613, .79];
+
+/* ---- Vaka tanımları: nötr yüzün üzerine ameliyat öncesi biçim ---- */
+RS.CASES = [
+  { id: 'hump', ad: 'Dorsal hump, düşük tip', not: 'Osseokartilajinöz hump, hafif pitotik ve bulböz tip, geniş kemik taban', hump: 3.4, hy: 23, hs: 9, tip: [0, -2.4, -1.0], bulb: 1.1, wide: 1.3, mid: .3 },
+  { id: 'wide', ad: 'Geniş piramit, bulböz tip', not: 'Düz dorsum, geniş kemik çatı, belirgin bulböz ve az projekte tip', hump: .8, hy: 24, hs: 8, tip: [0, -.8, -2.0], bulb: 2.0, wide: 2.8, mid: 1.1 },
+  { id: 'tension', ad: 'Gergin (tension) burun', not: 'Yüksek kartilajinöz dorsum, aşırı projekte ve dar tip', hump: 2.6, hy: 17, hs: 12, tip: [0, -.6, 3.4], bulb: -.2, wide: .2, mid: -.4 }
+];
+RS.casePre = c => ({ dors: y => c.hump * exp(-(((y - c.hy) / c.hs) ** 2)), bony: [-c.wide, -c.wide], mid: [c.mid, c.mid], tip: c.tip, bulb: c.bulb });
+
+/* ---- Yumuşak doku yer değiştirme alanı (redrape) ---- */
+RS.field = (p, L, out) => {
+  const [x, y, z] = p, ax = abs(x), s = x < 0 ? 1 : 0, sg = x < 0 ? -1 : 1; let dx = 0, dy = 0, dz = 0;
+  const nose = smooth(84, 101, z) * smooth(58, 44, y) * smooth(-16, -9, y);
+  if (!nose) { out[0] = out[1] = out[2] = 0; return out; }
+  if (L.dors) { const w = exp(-((ax / 7.6) ** 2)) * smooth(-2, 8, y); if (w > .001) { const d = L.dors(y) * w; dy += ND[1] * d; dz += ND[2] * d; } }
+  const side = smooth(1, 9.5, ax) * smooth(26, 14, ax);
+  if (L.bony) dx -= sg * L.bony[s] * side * smooth(9, 19, y) * smooth(40, 27, y);
+  if (L.mid) dx += sg * L.mid[s] * smooth(.8, 5, ax) * smooth(18, 9, ax) * smooth(2, 9, y) * smooth(24, 15, y);
+  if (L.tip) { const w = smooth(111.5, 127.5, z + max(0, y) * .25) * smooth(23, 5, y) * smooth(17, 7, ax); dx += L.tip[0] * w; dy += L.tip[1] * w; dz += L.tip[2] * w; }
+  if (L.bulb) { const w = smooth(.6, 6, ax) * smooth(15, 8, ax) * exp(-(((y - 3) / 7) ** 2)) * smooth(113, 123, z); dx += sg * L.bulb * w; }
+  if (L.supra) { const w = exp(-(((y - 10) / 4.5) ** 2)) * exp(-((ax / 7) ** 2)); dy += ND[1] * L.supra * w; dz += ND[2] * L.supra * w; }
+  if (L.pinch) { const w = smooth(6, 10, ax) * smooth(17, 12, ax) * exp(-(((y - 3) / 5) ** 2)) * smooth(106, 114, z); dx -= sg * L.pinch[s] * w; }
+  if (L.rim) { const w = smooth(6, 10, ax) * smooth(18, 13, ax) * smooth(8, -2, y) * smooth(106, 114, z); dy += L.rim[s] * w; }
+  if (L.define) { const w = exp(-(((ax - 3.4) / 2.2) ** 2)) * exp(-(((y - 3.2) / 3) ** 2)) * smooth(122, 128, z); dz += L.define * w; dy += L.define * .3 * w; }
+  out[0] = dx * nose; out[1] = dy * nose; out[2] = dz * nose; return out;
+};
+
+/* ---- Yüz verisi ---- */
+RS.loadFace = () => {
+  const D = window.FACE_DATA, bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  const q = new Int16Array(bin(D.pos)), n = D.n, V = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) V[i] = q[i] / D.scale + D.off[i % 3];
+  const I = D.wide ? Uint32Array : Uint16Array;
+  return { n, base: V, cut: new Uint8Array(bin(D.cut)), rest: new Uint32Array(new I(bin(D.rest))), flap: new Uint32Array(new I(bin(D.flap))) };
+};
+const normals = (V, tris, N) => {
+  N.fill(0); for (const I of tris) for (let k = 0; k < I.length; k += 3) {
+    const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2];
+    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; for (const j of [a, b, c]) { N[j] += nx; N[j + 1] += ny; N[j + 2] += nz; }
+  }
+  for (let i = 0; i < N.length; i += 3) { const l = hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } return N;
+};
+RS.normals = normals;
+
+/* flep topolojisi: yerel köşeler, sınırlar, ağırlıklar */
+RS.flapTopo = (F, V) => {
+  const map = new Map(), src = []; const idx = new Uint32Array(F.flap.length);
+  for (let i = 0; i < F.flap.length; i++) { let k = map.get(F.flap[i]); if (k === undefined) { k = src.length; map.set(F.flap[i], k); src.push(F.flap[i]); } idx[i] = k; }
+  const n = src.length, ec = new Map(), nb = Array.from({ length: n }, () => []);
+  for (let i = 0; i < idx.length; i += 3) for (let j = 0; j < 3; j++) { const a = idx[i + j], b = idx[i + (j + 1) % 3], k = min(a, b) * 65536 + max(a, b); const e = ec.get(k); if (e) e.c++; else { ec.set(k, { a, b, c: 1 }); nb[a].push(b); nb[b].push(a); } }
+  const P = i => [V[src[i] * 3], V[src[i] * 3 + 1], V[src[i] * 3 + 2]], isCut = i => F.cut[src[i]] === 1;
+  const cutE = [], cutV = new Set(), fixV = new Set();
+  for (const e of ec.values()) if (e.c === 1) { if (isCut(e.a) && isCut(e.b)) { cutE.push([e.a, e.b]); cutV.add(e.a); cutV.add(e.b); } else { fixV.add(e.a); fixV.add(e.b); } }
+  const dist = seeds => { const d = new Float32Array(n).fill(1e3), q = []; for (const s of seeds) { d[s] = 0; q.push(s); } let h = 0; while (h < q.length) { const a = q[h++], pa = P(a); for (const b of nb[a]) { const l = d[a] + v.len(v.sub(pa, P(b))); if (l < d[b] - 1e-3) { d[b] = l; q.push(b); } } } return d; };
+  return { n, src, idx, cutE, cutV, dCut: dist(cutV), dFix: dist(fixV), P };
+};
+
+/* ---- Yükseklik ızgarası: z = f(x,y) ---- */
+const GX = -26, GY = -24, GS = .5, GW = 105, GH = 153;
+const Grid = RS.Grid = class {
+  constructor(a) { this.a = a || new Float32Array(GW * GH); }
+  at(x, y) { const X = clamp((x - GX) / GS, 0, GW - 1.001), Y = clamp((y - GY) / GS, 0, GH - 1.001), i = X | 0, j = Y | 0, u = X - i, w = Y - j, a = this.a, k = j * GW + i; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - w) + (a[k + GW] * (1 - u) + a[k + GW + 1] * u) * w; }
+  static from(f) { const g = new Grid(); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) g.a[j * GW + i] = f(GX + i * GS, GY + j * GS, j * GW + i); return g; }
+  blur(k = 1) { for (; k--;) { const b = this.a.slice(); for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) { const q = j * GW + i; this.a[q] = (b[q] * 4 + (b[q - 1] + b[q + 1] + b[q - GW] + b[q + GW]) * 2 + b[q - GW - 1] + b[q - GW + 1] + b[q + GW - 1] + b[q + GW + 1]) / 16; } } return this; }
+};
+const skinGrid = (V, tris) => {
+  const g = new Grid(); g.a.fill(-1e3);
+  for (const I of tris) for (let k = 0; k < I.length; k += 3) {
+    const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, x0 = V[a], y0 = V[a + 1], x1 = V[b], y1 = V[b + 1], x2 = V[c], y2 = V[c + 1], det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (det <= 1e-6) continue;
+    const i0 = max(0, ceil((min(x0, x1, x2) - GX) / GS)), i1 = min(GW - 1, floor((max(x0, x1, x2) - GX) / GS)), j0 = max(0, ceil((min(y0, y1, y2) - GY) / GS)), j1 = min(GH - 1, floor((max(y0, y1, y2) - GY) / GS));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = GX + i * GS, y = GY + j * GS, u = ((x - x0) * (y2 - y0) - (x2 - x0) * (y - y0)) / det, w = ((x1 - x0) * (y - y0) - (x - x0) * (y1 - y0)) / det; if (u < -1e-4 || w < -1e-4 || u + w > 1.0002) continue; const z = V[a + 2] + u * (V[b + 2] - V[a + 2]) + w * (V[c + 2] - V[a + 2]), q = j * GW + i; if (z > g.a[q]) g.a[q] = z; }
+  } return g;
+};
+/* yarıçapı t(x,y) olan küreyle aşındırma = normal boyunca içe kaydırma */
+const erode = (g, tf) => Grid.from((x, y, q) => {
+  const t = tf(x, y), r = ceil(t / GS), i = q % GW, j = (q / GW) | 0; let m = 1e9;
+  for (let b = -r; b <= r; b++) { const jj = clamp(j + b, 0, GH - 1); for (let a = -r; a <= r; a++) { const d2 = (a * a + b * b) * GS * GS; if (d2 > t * t) continue; const z = g.a[jj * GW + clamp(i + a, 0, GW - 1)] - sqrt(t * t - d2); if (z < m) m = z; } }
+  return m;
+});
+const TY = [-15, -4, 4, 9, 13, 18, 24, 30, 36, 42, 52], TT = [6, 6, 5.4, 5.0, 3.8, 2.6, 1.9, 2.5, 3.5, 4.6, 5];
+RS.sste = (x, y) => interp(y, TY, TT) + smooth(5, 16, abs(x)) * 1.6;
+
+/* ---- Tüm sabit anatomi (vaka başına) ---- */
+RS.buildBase = cs => {
+  const F = RS.loadFace(), n = F.n, pre = RS.casePre(cs), V = new Float32Array(F.base), o = [0, 0, 0];
+  for (let i = 0; i < n; i++) { const p = [V[i * 3], V[i * 3 + 1], V[i * 3 + 2]]; if (p[2] < 84 || abs(p[0]) > 30) continue; RS.field(p, pre, o); V[i * 3] += o[0]; V[i * 3 + 1] += o[1]; V[i * 3 + 2] += o[2]; }
+  const N = normals(V, [F.rest, F.flap], new Float32Array(n * 3)), topo = RS.flapTopo(F, V);
+  const sk = skinGrid(V, [F.rest, F.flap]), H0 = erode(sk, RS.sste).blur(2);
+  /* kemik: aşağıda maksilla ön yüzüne yumuşak geçiş */
+  const maxilla = (x, y) => 104.5 - .012 * max(0, abs(x) - 9) ** 2 - .06 * max(0, -y);
+  const Hb = Grid.from((x, y, q) => { const k = smooth(15, 3, y); return lerp(H0.a[q], min(H0.a[q], maxilla(x, y)), k); }).blur(2);
+  const B = { cs, F, V, N, topo, sk, H: H0, Hb, pre };
+  B.Zd = y => H0.at(0, y);
+  B.disp = (p, L) => { const q = RS.field(p, L, [0, 0, 0]); return v.add(p, q); };
+  /* orta hat cilt profili (x=0) */
+  const mid = []; for (let i = 0; i < n; i++) if (abs(V[i * 3]) < .02 && V[i * 3 + 2] > 60) mid.push(i); mid.sort((a, b) => V[b * 3 + 1] - V[a * 3 + 1]); B.mid = mid;
+  return B;
+};
+
+/* flebin bükülerek kaldırılması: t 0..1 */
+RS.peel = (p, w, t, out) => {
+  const th = max(1e-4, 2.62 * t), hy = 38, hz = 106.8, sb = 15, dy = p[1] - hy, dz = p[2] - hz; const s = dy * TD[1] + dz * TD[2], n = dy * ND[1] + dz * ND[2];
+  let cy, cz, a; const R = sb / th;
+  if (s <= 0) { a = 0; cy = s; cz = 0; } else if (s < sb) { a = s / R; cy = R * sin(a); cz = R * (1 - cos(a)); } else { a = th; cy = R * sin(a) + (s - sb) * cos(a); cz = R * (1 - cos(a)) + (s - sb) * sin(a); }
+  const S = cy - n * sin(a), M = cz + n * cos(a), k = clamp(w), hug = 1 - .30 * t * k * smooth(6, 24, s);
+  const X = p[0] * lerp(1, .93, t * k), Y = hy + S * TD[1] + M * ND[1], Z = hz + S * TD[2] + M * ND[2] * hug + 1.2 * t;
+  /* yan duvar: sabit kenar ile çevrilmiş flep arasında gergin zar */
+  const g = k * (1 + .35 * t * (1 - k)), gz = lerp(g, k ** 1.9, t); out[0] = X * lerp(1, .82, t * k * smooth(18, 40, s)) + Math.sign(p[0]) * 3.4 * sin(PI * k) * t * smooth(3, 10, abs(p[0])); out[1] = lerp(p[1], Y, g); out[2] = lerp(p[2], Z, gz) + (1.2 * sin(PI * k) + .7 * smooth(0, .06, k) + 2 * k * k) * t; return out;
+};
+
+/* ================= Septum (düzlem x=0, bölge koordinatı [z,y]) ================= */
+RS.septumBase = B => {
+  const d = [], Z = y => B.Zd(y) - .3 - 1.7 * smooth(21, 25, y);
+  for (let y = 32; y >= 8.5; y -= 1) d.push([Z(y), y]);                       /* dorsal kenar: K noktasından ASA'ya */
+  const asa = [Z(8.5), 8.5], tipz = B.disp([0, 1, 130.8], B.pre)[2] - 130.8, q = clamp(tipz * .6, -1.5, 2);
+  const caud = RS.R.spline([[asa[0] - .2 + q * .3, 7.0], [118.2 + q, 3.2], [114.8 + q, -2.5], [111.2 + q * .6, -7.2], [107.6, -10.4]], 6);
+  const base = [[104.5, -10.9], [99, -10.7], [93, -9.8], [87, -8.2]], post = [[84.6, -4], [84.6, 5], [87.6, 14], [92.6, 22.5], [98, 29.5]];
+  const cart = { o: [...d, ...caud, ...base, ...post], h: [] };
+  const dorsal = d.concat([asa]), caudal = [asa, ...caud];
+  const ppe = { o: [[97.6, 29.7], [92.2, 22.7], [87.2, 14.2], [84.2, 5], [84.2, -3.8], [66, -1.5], [52, 2], [44, 9], [43, 24], [52, 40], [70, 50], [88, 50], [97, 45], [Z(38) - 2, 38], [Z(32.4), 32.4]], h: [] };
+  const vom = { o: [[84.2, -4.2], [86.7, -8.5], [92.8, -10.2], [98.8, -11], [104.4, -11.3], [104, -14], [80, -13.5], [56, -13], [47, -12], [44, 8.6], [52, 1.6], [66, -1.9]], h: [] };
+  return { cart, dorsal, caudal, ppe, vom, asa, K: d[0] };
+};
+/* L-strut genişlikleri: kalan kıkırdağın dorsal/kaudal kenara dik ölçümü */
+RS.strut = (sep, regs) => {
+  const inside = (x, y) => regs.some(r => RS.R.has(r, x, y)), meas = (path, dir) => { let m = 99, at = null; const P = RS.R.resample(path, 1.2); for (let i = 2; i < P.length - 2; i++) { const a = P[i - 1], b = P[i + 1], tx = b[0] - a[0], ty = b[1] - a[1], l = hypot(tx, ty); let nx = -ty / l * dir, ny = tx / l * dir, s = null, k = .1; for (; k < 5 && s === null; k += .2) if (inside(P[i][0] + nx * k, P[i][1] + ny * k)) s = k; if (s === null) { return { w: 0, at: P[i] }; } let e = s; while (e < 34 && inside(P[i][0] + nx * e, P[i][1] + ny * e)) e += .25; if (e - s < m) { m = e - s; at = P[i]; } } return { w: m, at }; };
+  const D = sep.dorsal.filter(p => p[1] < 26 && p[1] > 11), C = sep.caudal.filter(p => p[1] < 5 && p[1] > -6);
+  return { dorsal: meas(D, -1), caudal: meas(C, -1) };
+};
+RS.septMap = th => (z, y, o) => { o[0] = th; o[1] = y; o[2] = z; o[3] = -th; o[4] = y; o[5] = z; };
+
+/* ================= Kemik piramit (bölge [x,y], yan başına) ================= */
+RS.boneBase = (B, s) => {                                                       /* s: +1 hasta solu, -1 sağı */
+  const m = p => p.map(q => [q[0] * s, q[1]]);
+  const pir = RS.R.spline([[.05, 23], [3.4, 22], [7.2, 17.5], [10, 10.5], [11.6, 3.5], [11.4, -3], [8.6, -8.6], [4, -11], [.05, -12.2]], 6);
+  return { o: m([[.05, 47], ...pir, [.05, -19], [22, -19], [22.5, 0], [20, 18], [15.5, 32], [12, 47]]), h: [] };
+};
+RS.boneThk = (x, y) => { const a = abs(x); return lerp(1.15, 2.4, smooth(5, 12, a)) + .9 * smooth(33, 42, y) + .5 * smooth(3.5, 0, a) * smooth(20, 30, y); };
+RS.PIR = y => interp(y, [-3, 3.5, 10.5, 17.5, 22, 23], [11.4, 11.6, 10, 7.2, 3.4, 0]);
+RS.PIRY = x => interp(x, [0, 3.4, 7.2, 10, 11.6], [23, 22, 17.5, 10.5, 3.5]);
+RS.CANTHUS_Y = 32.5;
+/* Osteotomi şablonları — kontrol noktaları [|x|,y] */
+RS.OST = {
+  hlh: { ad: 'Lateral: high-low-high', grup: 'lat', pts: [[10.7, 7.5], [12.8, 13.5], [12.2, 21], [9.6, 28], [6.6, 32.5]], not: 'Webster üçgeni korunarak apertura kenarında yüksek başlar, nazomaksiller olukta alçak ilerler, medial kantus hizasında yüksek biter.' },
+  ll: { ad: 'Lateral: low-to-low', grup: 'lat', pts: [[11.8, 3.8], [13.2, 11], [13.0, 20], [11.6, 27], [9.8, 32.5]], not: 'Boydan boya alçak seyreder. En çok mobilite ve taban daralması; geniş kemik taban için.' },
+  lh: { ad: 'Lateral: low-to-high', grup: 'lat', pts: [[11.8, 3.8], [12.2, 12], [9.6, 21], [6.8, 28], [4.6, 32]], not: 'Alçak başlar, dorsuma doğru yükselerek biter. Küçük açık çatı ve orta derecede genişlik için; çoğu kez yeşil ağaç kırığıyla tamamlanır.' },
+  inter: { ad: 'İntermediate (çift seviye)', grup: 'lat', pts: [[7.4, 16.6], [8.4, 20], [7.8, 26], [6.6, 31.5]], not: 'Lateral hatta paralel ikinci kesi. Aşırı konveks ya da asimetrik yan duvar için, lateral osteotomiden önce yapılır.' },
+  mob: { ad: 'Medial oblik', grup: 'med', pts: [[1.4, 22.6], [2.6, 26], [4.6, 29.6], [7.0, 32.8]], not: 'Orta hattan yaklaşık 15-20 derece laterale açılır, lateral hattın üst ucuyla buluşur. Rocker deformitesini önler.' },
+  par: { ad: 'Medial paramedian', grup: 'med', pts: [[1.4, 22.6], [1.5, 27], [1.7, 32]], not: 'Septuma paralel düz medial kesi. İnterkantal hattın üstüne çıkarsa kalın frontal kemiğe girer.' },
+  trv: { ad: 'Superior transvers (perkütan 2 mm)', grup: 'med', pts: [[8.6, 32.6], [5.4, 33.2], [1.2, 33.4]], not: 'Medial ve lateral hatları interkantal seviyede birleştirir; tam mobilizasyon istenen deviye burunda.' },
+  free: { ad: 'Serbest çizim', grup: 'free', pts: null, not: 'Hattı kemik üzerinde kendiniz çizin.' }
+};
+
+/* ================= ULC ================= */
+RS.ulcBase = (B, s) => ({ o: RS.R.spline([[.45, 29], [.45, 22], [.45, 14], [.55, 9.4], [3.2, 7.6], [6.4, 7.2], [9.4, 9.2], [11.2, 13], [10.4, 19], [7.6, 25], [4.2, 29.4]], 6).concat([[.45, 29.4]]).map(q => [q[0] * s, q[1]]), h: [] });
+
+/* ================= LLC şeridi (bölge [s,t]) ================= */
+const LP = [[4.6, -9.6, 112.6], [2.3, -7.6, 116.4], [1.55, -5.6, 121.2], [2.1, -2.6, 125.2], [4.5, 2.4, 127.0], [8.9, 5.6, 123.9], [12.6, 7.9, 118.6], [14.9, 8.8, 112.4], [15.0, 8.4, 106.6]];
+const LN = [[-1, 0, 0], [-1, 0, 0], [-1, -.1, .15], [-.75, -.35, .55], [.1, .2, .97], [.62, .3, .72], [.84, .3, .45], [.95, .28, .1], [.97, .2, -.1]];
+const LWK = [0, 5, 11, 17, 23.5, 30, 37, 43.5, 49.5], LW = [3.6, 4.4, 4.8, 5.4, 7.4, 10.6, 11.2, 9.2, 5];
+RS.LLC = { len: 49, dome: 23.5, half: s => interp(s, LWK, LW) / 2 };
+RS.llcBase = () => { const a = [], b = []; for (let s = 0; s <= 49; s += 1) { const w = RS.LLC.half(s) * sqrt(clamp(min(s + .6, 49.6 - s) / 2.2)); a.push([s, -w * .88]); b.push([s, w * 1.12]); } return { o: [...a, ...b.reverse()], h: [] }; };
+/* tip durumu -> eğri. q: {d:[dy,dz] dom yer değişimi, gap (interdomal yarı ek), sharp 0..1, flat 0..1} */
+RS.llcCurve = (B, sd, q) => {
+  const P = LP.map((p, i) => { let r = p.slice(); r = B.disp(r, { tip: B.pre.tip, bulb: B.pre.bulb * .9 }); return r; });
+  const N = LN.map(n => n.slice()), k = [0, .12, .38, .75, 1, .72, .4, .15, 0];
+  P.forEach((p, i) => { p[1] += q.d[0] * k[i]; p[2] += q.d[1] * k[i]; });
+  const g = q.gap; P[4][0] = max(1.9, P[4][0] + g); P[3][0] = max(1.3, P[3][0] + g * .7); P[5][0] += g * .55; P[6][0] += g * .2; P[2][0] = max(1.1, P[2][0] + min(0, q.med || 0));
+  /* transdomal: dom açısını daralt */
+  P[3][0] = lerp(P[3][0], P[4][0] - 1.5, q.sharp * .75); P[5][0] = lerp(P[5][0], P[4][0] + 3.1, q.sharp * .6); P[4][2] += q.sharp * .8; P[4][1] += q.sharp * .3;
+  /* konveksite / LCMS */
+  const cv = q.conv; P[5][0] += cv * .55; P[5][2] += cv * .45; P[6][0] += cv; P[6][1] += cv * .3; P[6][2] += cv * .4;
+  P.forEach(p => p[0] *= sd); N.forEach(n => n[0] *= sd);
+  const T = 98, pos = [], nor = [], wid = []; let L = 0; const pts = RS.R.spline(P, 24), nn = RS.R.spline(N, 24), cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(L += v.len(v.sub(pts[i], pts[i - 1])));
+  const kp = i => cum[min(cum.length - 1, i * 24)]; let j = 0;
+  for (let i = 0; i <= T; i++) { /* düğümleri LWK ile hizala: dom daima s=23.5 */
+    const s = i / T * 49.5, seg = LWK.findIndex((q2, z) => z && s <= q2 + 1e-6), f = (s - LWK[seg - 1]) / (LWK[seg] - LWK[seg - 1]), u = (seg - 1 + f) * 24, a = min(pts.length - 2, floor(u)), w = u - a;
+    pos.push(v.mix(pts[a], pts[a + 1], w)); nor.push(v.norm(v.mix(nn[a], nn[a + 1], w)));
+  }
+  for (let i = 0; i <= T; i++) { const t = v.norm(v.sub(pos[min(T, i + 1)], pos[max(0, i - 1)])); let w = v.norm(v.cross(nor[i], t)); if (w[1] < 0) w = v.mul(w, -1); const n = v.norm(v.cross(t, w)); nor[i] = v.dot(n, nor[i]) < 0 ? v.mul(n, -1) : n; wid.push(w); }
+  return { pos, nor, wid, T };
+};
+RS.llcMap = (c, th = .5) => (s, t, o) => {
+  const u = clamp(s / 49.5 * c.T, 0, c.T - .001), i = u | 0, f = u - i, p = v.mix(c.pos[i], c.pos[i + 1], f), n = v.norm(v.mix(c.nor[i], c.nor[i + 1], f)), w = v.norm(v.mix(c.wid[i], c.wid[i + 1], f));
+  const half = RS.LLC.half(s), bend = -.05 * t * t * smooth(20, 34, s), q = v.mad(v.mad(p, w, t), n, bend);
+  for (let k = 0; k < 3; k++) { o[k] = q[k] + n[k] * th; o[k + 3] = q[k] - n[k] * th; }
+};
+
+/* ================= Greft yatakları: düzlem + başlangıç duruşu ================= */
+/* her yatak: {O,U,W,N}: yerel (u,w) -> O+u*U+w*W, kalınlık N boyunca */
+RS.beds = (B, sep, tip) => {
+  const Zd = tip.Zn || B.Zd, mid = 17, slope = v.norm([0, -1, (Zd(12) - Zd(24)) / 12]), perp = [0, slope[2], -slope[1]], o = {};
+  const dome = tip.dome, c = [0, dome[1] - 4.8, dome[2] - 1.2];
+  for (const s of [1, -1]) {
+    const n = s > 0 ? 'L' : 'R', yan = s > 0 ? 'Sol' : 'Sağ';
+    o['spr' + n] = { ad: yan + ' spreader yatağı', rol: 'spreader', O: [s * 1.25, mid, Zd(mid) - 2.4], U: slope, W: perp, N: [s, 0, 0], s };
+    o['seg' + n] = { ad: `Kaudal septum, ${yan.toLowerCase()} yüz (SEG)`, rol: 'seg', O: [s * 1.25, 1.5, 119.5], U: v.norm([0, -.35, .94]), W: v.norm([0, .94, .35]), N: [s, 0, 0], s };
+    o['rim' + n] = { ad: yan + ' alar rim cebi', rol: 'rim', O: [s * 11.6, -.6, 119.2], U: v.norm([s * .45, -.25, -.86]), W: v.norm([s * .1, .95, -.2]), N: v.norm([s * .86, 0, .45]), s };
+    o['lcs' + n] = { ad: yan + ' lateral krus altı (strut)', rol: 'lcs', O: [s * 10.9, 6.6, 118.9], U: v.norm([s * .5, .2, -.85]), W: v.norm([-s * .2, .97, .1]), N: v.norm([s * .84, .1, .5]), s };
+    o['bat' + n] = { ad: yan + ' alar batten cebi', rol: 'batten', O: [s * 14.4, 9.4, 115.4], U: v.norm([s * .25, -.45, -.85]), W: v.norm([-s * .3, .85, -.45]), N: v.norm([s * .9, .3, .32]), s };
+  }
+  o.segC = { ad: 'Kaudal septum, uç uca (SEG)', rol: 'seg', O: [0, .5, 121.5], U: v.norm([0, -.35, .94]), W: v.norm([0, .94, .35]), N: [1, 0, 0], s: 0 };
+  o.strut = { ad: 'Medial kruslar arası (kolumellar strut)', rol: 'strut', O: [0, -4.4, 118.6], U: v.norm([0, .32, .95]), W: v.norm([0, .95, -.32]), N: [1, 0, 0], s: 0 };
+  o.shield = { ad: 'İnfratip lobül (shield)', rol: 'shield', O: v.add(c, [0, -.6, 1.6]), U: v.norm([0, .62, .78]), W: [1, 0, 0], N: v.norm([0, -.78, .62]), s: 0 };
+  o.cap = { ad: 'Dom üstü (cap)', rol: 'cap', O: [0, dome[1] + .6, dome[2] + 1.0], U: [1, 0, 0], W: v.norm([0, .85, -.53]), N: v.norm([0, .53, .85]), s: 0 };
+  o.onlay = { ad: 'Dorsum üstü (onlay)', rol: 'onlay', O: [0, mid, tip.Zn(mid) + .9], U: slope, W: [1, 0, 0], N: v.mul(perp, 1), s: 0 };
+  if (o.onlay.N[2] < 0) o.onlay.N = v.mul(o.onlay.N, -1); return o;
+};
+RS.pose = (bed, g) => { const c = cos(g.rot), s = sin(g.rot), f = g.flip ? -1 : 1; const U = v.add(v.mul(bed.U, c), v.mul(bed.W, s)), W = v.mul(v.add(v.mul(bed.U, -s), v.mul(bed.W, c)), f), O = v.add(v.add(bed.O, v.mul(bed.U, g.du)), v.add(v.mul(bed.W, g.dv), v.mul(bed.N, g.dn || 0))); return { O, U, W, N: bed.N }; };
+RS.graftMap = (ps, th) => (a, b, o) => { for (let k = 0; k < 3; k++) { const c = ps.O[k] + ps.U[k] * a + ps.W[k] * b; o[k] = c + ps.N[k] * th; o[k + 3] = c - ps.N[k] * th; } };
+
+/* ================= Greft şablonları (mm) ================= */
+const box = (L, W, r = .5) => ({ o: [[-L / 2 + r, -W / 2], [L / 2 - r, -W / 2], [L / 2, -W / 2 + r], [L / 2, W / 2 - r], [L / 2 - r, W / 2], [-L / 2 + r, W / 2], [-L / 2, W / 2 - r], [-L / 2, -W / 2 + r]], h: [] });
+RS.TPL = {
+  spr: { ad: 'Spreader', L: 24, W: 3.5, f: (L, W) => ({ o: [[-L / 2, -W / 2 + .8], [-L / 2 + 2, -W / 2], [L / 2 - .5, -W / 2], [L / 2, -W / 2 + .5], [L / 2, W / 2], [-L / 2, W / 2]], h: [] }) },
+  seg: { ad: 'Septal extension (SEG)', L: 20, W: 10, f: (L, W) => ({ o: RS.R.spline([[-L / 2, -W * .32], [0, -W * .42], [L / 2 - 1.5, -W * .22], [L / 2, W * .1], [L / 2 - 1.8, W * .42], [0, W / 2], [-L / 2, W * .42], [-L / 2, -W * .32]], 5).slice(0, -1), h: [] }) },
+  str: { ad: 'Kolumellar strut', L: 20, W: 3.5, f: (L, W) => box(L, W) },
+  shd: { ad: 'Shield (Sheen)', L: 11, W: 8, f: (L, W) => ({ o: RS.R.spline([[-L / 2, -W * .22], [0, -W * .36], [L / 2 - 1, -W / 2], [L / 2, -W * .3], [L / 2 - .3, 0], [L / 2, W * .3], [L / 2 - 1, W / 2], [0, W * .36], [-L / 2, W * .22], [-L / 2 - .3, 0], [-L / 2, -W * .22]], 4).slice(0, -1), h: [] }) },
+  cap: { ad: 'Cap', L: 9, W: 4, f: (L, W) => box(L, W, 1.4) },
+  rim: { ad: 'Alar rim', L: 14, W: 2.5, f: (L, W) => box(L, W, .8) },
+  lcs: { ad: 'Lateral krus strut', L: 22, W: 3.5, f: (L, W) => box(L, W, .8) },
+  bat: { ad: 'Alar batten', L: 15, W: 7, f: (L, W) => box(L, W, 2) }
+};
+}

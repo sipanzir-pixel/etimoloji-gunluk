@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Açık rinoplasti simülatörü</title>
+<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Açık rinoplasti simülatörü</h1>
+  <div class="acts">
+    <button id="undo" type="button">Geri al</button>
+    <button id="redo" type="button">Yinele</button>
+    <button id="sound" type="button" aria-pressed="true">Ses</button>
+    <button id="qual" type="button">Hızlı görüntü</button>
+    <button id="info" type="button">Kaynaklar</button>
+  </div>
+</header>
+<nav id="stages" aria-label="Ameliyat aşamaları"></nav>
+<main>
+  <canvas id="cv" aria-label="Ameliyat sahası, üç boyutlu model"></canvas>
+  <div id="views" role="toolbar" aria-label="Bakış açıları"></div>
+  <label id="skinl" for="skin">Cilt <input id="skin" type="range" min="0" max="100" step="2" value="100" aria-label="Cilt opaklığı"></label>
+  <div id="mark" hidden></div>
+  <div id="say" role="status" aria-live="polite"></div>
+  <div id="load"><p id="load-t">Kütüphaneler indiriliyor</p><p id="load-s">İlk açılış birkaç saniye sürer.</p></div>
+</main>
+<aside id="side"><button id="fold" type="button" aria-expanded="true">Paneli kapat</button><div id="panel" tabindex="-1"></div></aside>
+<footer><p id="hint"></p><div id="tray" role="toolbar" aria-label="Alet tepsisi"></div></footer>
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <h2 id="dlg-t">Referans alınan teknik ve kaynaklar</h2>
+  <p>Simülasyon, PubMed kaynaklarında açık rinoplastide en sık tarif edilen akışı izler: komponent dorsal redüksiyon, L-strut korunarak septal greft, lateral ve medial osteotomi, spreader ile orta çatı, septal extension greft üzerinde tip sütürleri.</p>
+  <ul id="refs"></ul>
+  <h3>Kontroller</h3>
+  <p>Seçili aletle dokunun üzerinde sürükleyin. Boş alanda sürüklemek kamerayı çevirir; iki parmak, sağ tuş ya da Shift ile kaydırır; tekerlek yaklaştırır. Ctrl+Z geri alır, boşluk tuşu tokmak vurur.</p>
+  <h3>Model hakkında</h3>
+  <p>Ölçüler yayınlanmış ortalama anatomik değerlere göre kurulmuştur; yumuşak doku davranışı basitleştirilmiştir. Eğitim ve prova içindir, klinik karar aracı değildir. Yüz ağı: ICT-FaceKit, © 2020 USC Institute for Creative Technologies, MIT lisansı; gerçek bir kişiye ait değildir.</p>
+  <button id="dlg-x" type="button" class="pri">Kapat</button>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="data/face.js"></script>
+<script src="js/core.js"></script>
+<script src="js/anatomy.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/model.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui.js"></script>
+<script type="module">
+const fail = m => { document.getElementById('load').hidden = false; document.getElementById('load-t').textContent = 'Simülatör açılamadı'; document.getElementById('load-s').textContent = m; };
+try {
+  const [T, a, b, c, d] = await Promise.all([import('three'), import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/GTAOPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+  const X = { EffectComposer: a.EffectComposer, RenderPass: b.RenderPass, GTAOPass: c.GTAOPass, OutputPass: d.OutputPass }, hot = window.claude?.hot;
+  hot?.snapshot?.(() => window.RS.app?.snap ? window.RS.app.snap() : {});
+  const go = async s => { try { await RS.start(T, X, s && s.st ? s : null); } catch (e) { console.error(e); fail(/webgl/i.test(e.message) ? 'Bu tarayıcıda 3B grafik (WebGL) kapalı görünüyor. Donanım hızlandırmayı açıp sayfayı yenileyin.' : 'Beklenmeyen hata: ' + e.message); } };
+  hot?.ready ? hot.ready(go) : go(hot?.data ?? null);
+} catch (e) { console.error(e); fail('Üç boyut kütüphanesi indirilemedi. Bağlantınızı denetleyip sayfayı yenileyin.'); }
+</script>
+</body>
+</html>

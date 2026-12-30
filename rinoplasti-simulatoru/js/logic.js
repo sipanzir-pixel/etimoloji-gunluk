@@ -1,0 +1,91 @@
+/* Cerrahi mantık: durumdan türetilen anatomi, destek, ölçüm ve denetimler */
+{
+const { min, max, abs, hypot, PI, acos, round, floor } = Math, { clamp, lerp, smooth, v, interp } = RS;
+const Y0 = 4, DY = .5, NR = 90;
+RS.newState = c => { const B = RS.S.B, sep = B.sept0; return { v: 1, cs: c, stage: 0, skin: { v: null, done: false, flap: 0 }, plan: [0, 0, 0, 0, 0], R: new Array(NR).fill(0), sep: { L: 0, R: 0 }, muc: [[], []], opp: false, sept: [sep.cart], ost: [], brk: { L: false, R: false }, mv: { L: 0, R: 0 }, ulc: { L: [RS.ulcBase(B, 1)], R: [RS.ulcBase(B, -1)] }, llc: { L: [RS.llcBase()], R: [RS.llcBase()] }, grafts: [], sut: [], dome: [0, 0], pin: false, nid: 1, closed: false, rub: 21.5, sharp: 0 }; };
+RS.PLANY = [38, 31, 24, 16, 9];
+RS.planR = (st, y) => max(0, RS.curve(-y, RS.PLANY.map(q => -q), st.plan) * smooth(43, 36, y) * smooth(4.5, 9, y));
+RS.Rat = (st, y) => { const u = clamp((y - Y0) / DY, 0, NR - 1.001), i = u | 0; return lerp(st.R[i], st.R[i + 1], u - i); };
+RS.Ry = i => Y0 + i * DY;
+const toZY = (bed, g) => { const p = RS.pose(bed, g.place); return q => [p.O[2] + p.U[2] * q[0] + p.W[2] * q[1], p.O[1] + p.U[1] * q[0] + p.W[1] * q[1]]; };
+RS.graftZY = (D, g) => { const f = toZY(D.beds[g.place.bed], g); return { o: g.r.o.map(f), h: [] }; };
+RS.zone = s => s < 13 ? 'med' : s < 20 ? 'int' : s < 27.5 ? 'dom' : 'lat';
+
+/* kenara 2,6 mm'den yakın başlayan kesi kemik kenarından girer */
+const enter = (regs, P) => { const a = P[0], ins = p => regs.some(r => RS.R.has(r, p[0], p[1])); if (!ins(a)) return P; let b = null; for (let i = 0; i < 24; i++) { const c = Math.cos(i * PI / 12), s = Math.sin(i * PI / 12); for (let d = .2; d < 2.7; d += .2) if (!ins([a[0] + c * d, a[1] + s * d])) { if (!b || d < b.d) b = { d, c, s }; break; } } return b ? [[a[0] + b.c * (b.d + .4), a[1] + b.s * (b.d + .4)], ...P] : P; };
+
+RS.derive = (B, st) => {
+  const D = { maxR: max(...st.R) }; D.Zn = y => B.Zd(y) - (y > Y0 && y < 48 ? RS.Rat(st, y) : 0);
+  D.dorsalCut = off => { const P = []; for (let y = 3; y <= 48; y += .5) P.push([D.Zn(y) - .3 - 1.7 * smooth(21, 25, y) + (RS.Rat(st, y) > .03 ? 0 : 1.2), y]); return [...P, [160, 48], [160, 3]]; };
+  /* açık çatı */
+  const hole = []; D.a = y => 0; { const A = []; for (let y = 21; y <= 47; y += .5) { let a = 0; const zn = D.Zn(y); if (RS.Rat(st, y) > .05) for (let x = 0; x < 12; x += .15) { if (B.Hb.at(x, y) - RS.boneThk(x, y) > zn - .05) a = x + .15; else break; } A.push([y, a]); if (a > .2) hole.push([a, y]); } D.a = y => interp(y, A.map(q => q[0]), A.map(q => q[1])); }
+  const spread = {}; D.beds = RS.beds(B, B.sept0, { dome: [0, 3, 127], Zn: D.Zn });
+  const placed = st.grafts.filter(g => g.place && !g.gone), rol = g => D.beds[g.place.bed].rol, nS = g => st.sut.filter(q => q.a.id === g.id && q.a.o === 'graft' || q.b.id === g.id && q.b.o === 'graft' || (q.thr || []).includes(g.id)).length;
+  D.nS = nS; for (const sd of ['L', 'R']) { spread[sd] = placed.find(g => g.place.bed === 'spr' + sd); }
+  D.medLim = {}; D.ulcOut = {}; D.spr = {}; const sutK = (k, f) => st.sut.filter(q => q.k === k && (!f || f(q)));
+  for (const sd of ['L', 'R']) { const g = spread[sd]; let top = -99, bot = 99, dz = 99; if (g) { const z = RS.graftZY(D, g); for (const p of z.o) { top = max(top, p[1]); bot = min(bot, p[1]); dz = min(dz, D.Zn(p[1]) - p[0]); } } D.spr[sd] = g ? { g, top, bot, dz, fix: nS(g), ok: top > 21 && bot < 12.5 && dz < 3.2 && dz > -.8 } : null; D.medLim[sd] = .8 + (g && top > 23 ? g.th : 0); D.ulcOut[sd] = (st.sep[sd] ? .35 : 0) + (g ? g.th * .85 : 0); }
+  /* kemik parçaları */
+  D.bone = {}; D.roof = {}; D.km = {}; for (const sd of ['L', 'R']) D.km[sd] = st.ost.some(o => o.sd === sd && o.type === 'gs') ? .55 : .82; /* yeşil ağaç kırığında üst uç menteşe gibi kalır */
+  for (const sd of ['L', 'R']) { const sg = sd === 'L' ? 1 : -1, sgn = P => P.map(p => [p[0] * sg, p[1]]); let rg = [RS.boneBase(B, sg)]; if (hole.length > 2) rg = rg.flatMap(r => RS.R.diff(r, [sgn([...hole, [-1, hole[hole.length - 1][1] + .4], [-1, hole[0][1] - 3], [hole[0][0], hole[0][1] - 3]])]));
+    for (const o of st.ost) { if (o.sd !== sd || o.p <= 0) continue; const P0 = sgn(RS.R.spline(o.pts, 10)), P = o.type === 'inter' || o.type === 'trv' || o.type === 'gs' ? P0 : enter(rg, P0), L = RS.R.len(P), full = o.p >= .995; if (o.tech === 'perf' && !st.brk[sd]) { for (let a = .3; a < L * o.p; a += 3.6) { const q = RS.R.sub(P, min(L * o.p, a + 1.9)), b = RS.R.sub(P, a), seg = [b[b.length - 1], ...q.slice(b.length - 1)]; rg = rg.flatMap(r => RS.R.slit(r, seg, .22)); } } else { const q = full ? P.slice() : RS.R.sub(P, L * o.p); const w = o.tech === 'cont' ? .2 : o.tech === 'gs' ? .07 : .16; rg = rg.flatMap(r => RS.R.slit(r, q, w)); } }
+    D.bone[sd] = rg.map(r => { const fixed = RS.R.has(r, sg * 20, -10); let c = 0; for (let y = 23.6; y < 46; y += .4) if (RS.R.has(r, sg * .3, y)) c += .4; return { r, mob: !fixed && c < 1.6 && RS.R.area(r) > 5, mid: c >= 1.6, fixed }; });
+    let gap = 0; for (let y = 23; y < 38; y += 1) { const a = D.a(y); if (a > .3) { const k = lerp(1, D.km[sd], smooth(20, 35, y)), hgt = clamp(1 - a / 13.5), m2 = D.bone[sd].some(p => p.mob) ? st.mv[sd] * lerp(.8, 1.12, hgt) * k : 0; gap = max(gap, max(a - m2, min(a, D.medLim[sd])) - D.medLim[sd]); } } D.roof[sd] = max(0, gap); }
+  /* tip */
+  const sutS = (k, sd) => max(0, ...st.sut.filter(q => q.k === k && q.a.s === sd).map(q => q.t)), id = max(0, ...sutK('id').map(q => q.t)), mc = max(0, ...sutK('mc').map(q => q.t));
+  D.sup = { seg: null, strut: null, cs: sutK('cs').length > 0 };
+  for (const g of placed) { const r = rol(g); if (r === 'seg') { const z = RS.graftZY(D, g), ov = st.sept.reduce((s, q) => s + RS.R.inter(q, [z.o]).reduce((a, b) => a + RS.R.area(b), 0), 0); const f = st.sut.filter(q => (q.k === 'gs') && (q.a.id === g.id || q.b.id === g.id)).length, dg = st.sut.filter(q => (q.k === 'dg' && (q.a.id === g.id || q.b.id === g.id)) || ((q.k === 'id' || q.k === 'mc') && (q.thr || []).includes(g.id))).length; if (!D.sup.seg || dg + f > D.sup.seg.dg + D.sup.seg.f) D.sup.seg = { g, z, ov, f, dg, c: g.place.bed === 'segC' }; } if (r === 'strut') D.sup.strut = { g, f: nS(g) }; }
+  const S = D.sup, segOK = S.seg && S.seg.f >= 2 && S.seg.dg >= 1 && (S.seg.c || S.seg.ov > 45), strOK = S.strut && S.strut.f >= 1, opened = st.skin.flap > .1 || st.closed;
+  D.hold = segOK ? 1 : S.seg && S.seg.dg && S.seg.f ? .7 : strOK ? (S.strut.f > 1 ? .75 : .6) : S.cs ? .6 : 0; D.segOK = segOK; D.strOK = strOK;
+  const live = st.pin && !st.closed ? 1 : D.hold, drop = opened && !st.pin ? 1 - D.hold : (st.closed ? 1 - D.hold : 0); D.dd = [st.dome[0] * live - .9 * drop, st.dome[1] * live - .9 * drop];
+  D.tip = {}; D.curves = {}; D.llcW = {}; const bulb = B.pre.bulb;
+  for (const sd of ['L', 'R']) { let w = 99, at = 30; const inn = (s, t) => st.llc[sd].some(r => RS.R.has(r, s, t)); for (let s = 25; s <= 38; s += 1) { let c = 0; for (let t = -7; t < 7; t += .2) if (inn(s, t)) c += .2; if (c < w) { w = c; at = s; } } D.llcW[sd] = w; const td = sutS('td', sd), lc = sutS('lcm', sd); D.tip[sd] = { d: D.dd, sharp: .1 + td * .85, gap: -1.7 * id - .25 * mc, conv: (.35 + max(0, bulb) * .3) * (1 - .9 * lc), med: -.35 * mc, td, lc }; D.curves[sd] = RS.llcCurve(B, sd === 'L' ? 1 : -1, D.tip[sd]); }
+  const cL = D.curves.L.pos[46], cR = D.curves.R.pos[46]; D.dome = v.mix(cL, cR, .5); D.idw = cL[0] - cR[0]; D.beds = RS.beds(B, B.sept0, { dome: D.dome, Zn: D.Zn });
+  /* cilt */
+  const L = D.L = { tip: [0, D.dd[0], D.dd[1]], bony: [0, 0], mid: [0, 0], pinch: [0, 0], rim: [0, 0], bulb: 0, define: 0, supra: 0 }; const T = D.tip, av = (T.L.td + T.R.td) / 2, lcv = (T.L.lc + T.R.lc) / 2, trim = clamp(1 - (D.llcW.L + D.llcW.R) / 2 / 10.4);
+  L.tip[2] += av * .7 + id * .35; L.bulb = -(trim * 1.3 + av * .75 + id * .7 + lcv * .45); L.define = av * .45 + id * .2; const on = [];
+  for (const g of placed) { const r = rol(g), bed = D.beds[g.place.bed]; if (r === 'shield') { const p = RS.pose(bed, g.place); let ld = -9; for (const q of g.r.o) { const X = v.add(p.O, v.add(v.mul(p.U, q[0]), v.mul(p.W, q[1]))); ld = max(ld, (X[1] - D.dome[1]) * .3 + (X[2] - D.dome[2]) * .95); } D.shield = { g, lead: ld, f: nS(g) }; L.tip[2] += clamp(ld * .8 + g.th * .4, 0, 4); L.define += .55; } if (r === 'cap') { D.cap = { g, f: nS(g) }; L.tip[2] += g.th * .75; L.tip[1] += g.th * .3; L.define += .3; } if (r === 'onlay') { const z = RS.graftZY(D, g); const ys = z.o.map(p => p[1]); on.push([min(...ys), max(...ys), g.th]); } }
+  L.dors = y => { let d = -.8 * RS.Rat(st, y); for (const [a, b, t] of on) d += t * .85 * smooth(a - 2, a + 2, y) * smooth(b + 2, b - 2, y); return d; };
+  const mids = ['L', 'R']; mids.forEach((sd, i) => { const mob = D.bone[sd].some(p => p.mob), m = mob ? st.mv[sd] : 0; L.bony[i] = m * .74; const sp = D.spr[sd], us = st.sut.some(q => (q.k === 'us' || q.k === 'gu') && (q.a.s === sd || q.b.s === sd)); D['mv' + sd] = us; D.coll = D.coll || {}; D.coll[sd] = st.sep[sd] && !us && !(sp && sp.ok && sp.fix); L.mid[i] = -.3 * max(0, m) + (sp ? sp.g.th * .6 : 0) - (D.coll[sd] ? 1.1 : 0); if (D.roof[sd] > 1) L.bony[i] -= .35 * min(2.4, D.roof[sd]); const w = D.llcW[sd], prot = placed.some(g => ['rim' + sd, 'lcs' + sd, 'bat' + sd].includes(g.place.bed)); D.prot = D.prot || {}; D.prot[sd] = prot; const weak = clamp((5.2 - w) / 3.5) * (prot ? .35 : 1); L.pinch[i] = 1.9 * weak; L.rim[i] = 1.5 * weak; });
+  const asaDrop = RS.Rat(st, 10); if (D.hold < .3 && opened) L.supra = .35 + .1 * asaDrop; D.placed = placed; D.rol = rol; D.strut = RS.strut({ dorsal: B.sept0.dorsal.map(p => [min(p[0], D.Zn(p[1]) - .3 - 1.7 * smooth(21, 25, p[1])), p[1]]), caudal: B.sept0.caudal }, st.sept);
+  D.sig = { bone: JSON.stringify([D.bone, st.mv, D.medLim, st.R, D.km]), sept: JSON.stringify([st.sept, st.R]), ulc: JSON.stringify([st.ulc, D.ulcOut, st.R]), llc: JSON.stringify([st.llc, D.tip]), graft: JSON.stringify([st.grafts, D.dome, st.R]), skin: JSON.stringify([L, st.R, on]) };
+  return D;
+};
+
+/* cilt ölçümleri: orta hat noktaları üzerinden */
+RS.metrics = (B, L) => {
+  const P = B.mid.map(i => { const p = [B.V[i * 3], B.V[i * 3 + 1], B.V[i * 3 + 2]]; return L ? v.add(p, RS.field(p, L, [0, 0, 0])) : p; }), rg = (a, b) => P.filter(p => p[1] > a && p[1] < b && p[2] > 108 || (p[1] >= 32 && p[1] > a && p[1] < b && p[2] > 90)), best = (Q, f) => Q.reduce((a, b) => f(b) > f(a) ? b : a);
+  const sel = best(rg(33, 52), p => -p[2]), tip = best(rg(-9, 12), p => p[2] + .25 * p[1]), sn = best(rg(-17, -8.5), p => -p[2]), ls = best(rg(-30, -20), p => p[2]), gl = best(rg(56, 78), p => p[2]); /* kolumella teğeti: subnazalenin 3 ve 8 mm önündeki noktalar */ const cl = d => best(rg(-13, -2), p => -abs(p[2] - (sn[2] + d))), c0 = cl(3), c1 = cl(8), nfD = best(rg(9, 30), p => -abs(p[1] - 15)), lineA = (a, b) => ({ x: b[2] - a[2], y: b[1] - a[1] }), dA = (p, q) => acos(clamp((p.x * q.x + p.y * q.y) / (hypot(p.x, p.y) * hypot(q.x, q.y)), -1, 1)) * 180 / PI;
+  const ang = (a, o, b) => acos(clamp(v.dot(v.norm(v.sub(a, o)), v.norm(v.sub(b, o))), -1, 1)) * 180 / PI, alar = 103.2; const len = v.len(v.sub(sel, tip)), dl = v.norm(v.sub(tip, sel)), nd = [0, -dl[2], dl[1]]; if (nd[2] < 0) { nd[1] *= -1; nd[2] *= -1; } let hump = -9, dip = 9, hy = 0; for (const p of rg(10, 36)) { const d = v.dot(v.sub(p, sel), nd); if (d > hump) { hump = d; hy = p[1]; } if (p[1] < 28 && d < dip) dip = d; }
+  const sup = best(rg(10, 14), p => p[2]); const supra = v.dot(v.sub(sup, sel), nd);
+  return { nfa: ang(gl, sel, nfD), nla: dA(lineA(c0, c1), lineA(sn, ls)), goode: (tip[2] - alar) / len, proj: tip[2] - alar, len, hump, dip, hy, supra, tip, sel, sn, prof: P.filter(p => p[1] > -30 && p[1] < 62 && p[2] > 90) };
+};
+RS.width = (B, D, L) => { /* y=22 kemik taban cilt genişliği */ let w = 0; for (const sg of [1, -1]) { const x = 13.4 * sg, p = [x, 21, B.sk.at(x, 21)]; w += abs(x + (L ? RS.field(p, L, [0, 0, 0])[0] : 0)); } return w; };
+
+/* sütür sınıflandırması */
+RS.SUT = { td: ['Transdomal', 'Dom açısını daraltır, projeksiyonu biraz artırır'], htd: ['Hemi-transdomal', 'Sefalik kenarda dom daralması, rim eversiyonu'], id: ['İnterdomal', 'Domları yaklaştırır, simetri ve tip gücü'], lcm: ['Lateral krural mattress', 'Lateral krus konveksitesini düzleştirir'], mc: ['Medial krural', 'Medial krusları birleştirir'], cs: ['Kolumella-septal', 'Tip düşmesini önler, rotasyonu ayarlar'], dg: ['Dom-SEG', 'Domları septal extension grefte asar'], mg: ['Krus-strut', 'Medial krusları struta sabitler'], gs: ['Greft-septum', 'Grefti L-struta sabitler'], gu: ['ULC-spreader', 'ULC medial kenarını spreadera bağlar'], us: ['ULC-septum gerdirme', 'Orta çatıyı yeniden kurar'], fix: ['Greft tespiti', 'Grefti yatağına sabitler'], x: ['Etkisiz sütür', 'Bu iki nokta yapısal bir etki oluşturmuyor'] };
+RS.classify = (st, D, a, b) => {
+  const has = o => [a, b].find(q => q.o === o), g = has('graft'), G = g && st.grafts.find(q => q.id === g.id), rl = G && G.place && D.rol(G), other = a.o === 'graft' ? b : a;
+  const thr = u => D.placed.filter(q => ['seg', 'strut'].includes(D.rol(q))).filter(q => { const z = RS.graftZY(D, q); const p = u; return RS.R.in1(z.o, p[0], p[1]) || RS.R.pathd(p, z.o.concat([z.o[0]])) < 1.8; }).map(q => q.id);
+  if (a.o === 'llc' && b.o === 'llc') { const za = RS.zone(a.u), zb = RS.zone(b.u); if (a.s === b.s) { const lo = min(a.u, b.u), hi = max(a.u, b.u); if (lo < 24 && hi > 23 && lo > 15 && hi < 33 && hi - lo > 1) return { k: 'td', cep: (a.v + b.v) / 2 > 1.6 }; if (lo > 25) return { k: 'lcm' }; return { k: 'x' }; } const p3 = q => { const c = D.curves[q.s], i = clamp(round(q.u / 49.5 * 98), 0, 98); return c.pos[i]; }, m = v.mix(p3(a), p3(b), .5), t = thr([m[2], m[1]]); if (za === 'lat' || zb === 'lat') return { k: 'x' }; if (za === 'med' && zb === 'med') return { k: 'mc', thr: t }; return { k: 'id', thr: t }; }
+  if (g && rl) { if (other.o === 'graft') { if (['seg', 'spreader'].includes(rl)) return { k: 'gs' }; return { k: 'fix' }; } if (other.o === 'sept') return { k: ['seg', 'spreader', 'strut'].includes(rl) ? 'gs' : 'fix' }; if (other.o === 'llc') return { k: rl === 'seg' ? 'dg' : rl === 'strut' ? 'mg' : 'fix' }; if (other.o === 'ulc') return { k: rl === 'spreader' ? 'gu' : 'fix' }; }
+  if (has('ulc')) { if (a.o === 'ulc' && b.o === 'ulc' && a.s === b.s) return { k: 'x' }; if (a.o === 'ulc' && b.o === 'ulc' || has('sept')) return { k: 'us' }; }
+  if (has('llc') && has('sept')) return { k: 'cs' }; return { k: 'x' };
+};
+
+/* sonuç denetimi */
+RS.checks = (B, st, D) => {
+  const C = [], add = (ok, b, t) => C.push({ ok, b, t }), f1 = x => x.toFixed(1).replace('.', ','), any = st.sept.reduce((s, r) => s + RS.R.area(r), 0) < RS.R.area(B.sept0.cart) - 40, S = D.strut;
+  if (any) { const m = min(S.dorsal.w, S.caudal.w); add(m >= 10 ? 1 : m >= 8 ? .5 : 0, 'L-strut', m < 1 ? 'L-strut devamlılığı bozuldu: eyer burun ve tip çökmesi riski. Rekonstrüksiyon gerekir.' : `Dorsal ${f1(S.dorsal.w)} mm, kaudal ${f1(S.caudal.w)} mm. ` + (m >= 10 ? 'En az 10 mm korunmuş.' : 'Önerilen 10 mm altında; direnç genişlikle birlikte düşer.')); }
+  if (any && st.sharp > 58) add(.5, 'Kesinin iç köşesi', 'Köşeli dönüş var; iç köşenin kavisli bırakılması keystone ve kaudal strut üzerindeki stresi azaltır.');
+  for (const sd of ['L', 'R']) { const y = sd === 'L' ? 'Sol' : 'Sağ', lat = st.ost.filter(o => o.sd === sd && o.grup === 'lat' && o.type !== 'inter' && o.p > .9)[0]; if (lat) { const s0 = lat.pts[0], e = lat.pts[lat.pts.length - 1]; if (s0[1] < 5) add(.5, 'Webster üçgeni, ' + y.toLowerCase(), 'Lateral osteotomi apertura tabanına yakın başlıyor; üçgen korunmazsa internal valv daralabilir.'); else add(1, 'Webster üçgeni, ' + y.toLowerCase(), 'Osteotomi yüksek başladı, üçgen korunuyor.'); if (e[1] > 36.5) add(0, 'Rocker riski, ' + y.toLowerCase(), 'Hat interkantal seviyenin belirgin üstünde bitiyor; kalın frontal kemikte rocker deformitesi oluşabilir.'); } }
+  const med = st.ost.filter(o => o.grup === 'med' && o.p > .9 && o.pts.some(p => p[1] > 36.5)); if (med.length) add(0, 'Medial osteotomi seviyesi', 'Medial kesi interkantal hattı aşıyor; rocker deformitesi riski.');
+  const rf = max(D.roof.L, D.roof.R); if (D.maxR > .3) { add(rf < .6 ? 1 : rf < 1.4 ? .5 : 0, 'Açık çatı', rf < .6 ? 'Kapandı.' : `Kemik kenarlarla septum arasında ${f1(rf)} mm açıklık var. Osteotomi ve infraktür ile kapatın.`); }
+  if (st.sep.L || st.sep.R) { const c = D.coll.L || D.coll.R; add(c ? 0 : 1, 'Orta çatı', c ? 'ULC septuma ya da spreadera bağlanmadı; inverted-V ve internal valv kollapsı riski.' : 'ULC yeniden sabitlendi.'); }
+  for (const sd of ['L', 'R']) if (D.llcW[sd] < 9.4) { const w = D.llcW[sd]; add(w >= 5.8 ? 1 : w >= 4.6 ? .5 : 0, 'Lateral krus, ' + (sd === 'L' ? 'sol' : 'sağ'), `Kalan genişlik ${f1(w)} mm. ` + (w >= 5.8 ? 'Yaklaşık 6 mm hedefi karşılanıyor.' : 'Eksternal valv zayıflığı ve alar retraksiyon riski.' + (D.prot[sd] ? ' Destek grefti konmuş.' : ''))); }
+  if (st.skin.flap > .1 || st.closed) add(D.hold >= .9 ? 1 : D.hold >= .5 ? .5 : 0, 'Tip desteği', D.segOK ? 'SEG septuma ve domlara sabit; tip pozisyonu korunuyor.' : D.sup.seg ? `SEG tespiti eksik: septuma ${D.sup.seg.f}/2, domlara ${D.sup.seg.dg}/1 sütür` + (!D.sup.seg.c && D.sup.seg.ov <= 45 ? `; septumla örtüşme ${round(D.sup.seg.ov)} mm² (en az ~45)` : '') + '.' : D.strOK ? 'Kolumellar strut ile kısmi destek; uzun dönemde SEG kadar stabil değildir.' : D.sup.cs ? 'Yalnızca kolumella-septal sütür.' : 'Yapısal destek yok; kapamada tip ~1 mm düşer.');
+  for (const g of D.placed) if (!D.nS(g)) add(0, 'Sabitlenmemiş greft', `${D.beds[g.place.bed].ad}: sütür yok, migrasyon riski.`);
+  if (D.shield && D.shield.lead > 3) add(.5, 'Shield', 'Ön kenar domların 3 mm\'den fazla üstünde; arkasına destek (buttress) ve kamuflaj gerekir.');
+  if (D.idw < 4) add(.5, 'İnterdomal mesafe', `${f1(D.idw)} mm: tip sıkışmış (pinched) görünebilir.`);
+  return C;
+};
+}
