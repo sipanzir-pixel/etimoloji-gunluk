@@ -11,6 +11,26 @@ const toZY = (bed, g) => { const p = RS.pose(bed, g.place); return q => [p.O[2] 
 RS.graftZY = (D, g) => { const f = toZY(D.beds[g.place.bed], g); return { o: g.r.o.map(f), h: [] }; };
 RS.zone = s => s < 13 ? 'med' : s < 20 ? 'int' : s < 27.5 ? 'dom' : 'lat';
 
+/* ---- Osteotomi planı: her tarafta tek lateral, tek medial, tek intermediate, tek transvers hat ----
+   Yapılmamış hatlar birbirini kesmeyecek biçimde uydurulur; uçları aynı noktada buluşur.
+   Yapılmış (p>0) ve kullanıcının elle değiştirdiği (ed) hatlara dokunulmaz. */
+RS.slot = o => o.type === 'inter' || o.type === 'trv' || o.type === 'gs' ? o.type : o.grup;
+const crossAt = (P, Q) => { let l = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], d = hypot(b[0] - a[0], b[1] - a[1]); for (let j = 1; j < Q.length; j++) { const c = Q[j - 1], e = Q[j], rx = b[0] - a[0], ry = b[1] - a[1], sx = e[0] - c[0], sy = e[1] - c[1], k = rx * sy - ry * sx; if (abs(k) < 1e-9) continue; const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / k, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / k; if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return { l: l + t * d, p: [a[0] + rx * t, a[1] + ry * t] }; } l += d; } return null; };
+RS.crossAt = crossAt;
+RS.fitOst = st => {
+  /* aynı görevdeki yapılmamış hatlardan sonuncusu kalır; yapılmış hat varsa şablon plan düşer */
+  st.ost = st.ost.filter((o, i) => o.p > 0 || o.type === 'gs' || !st.ost.some((q, j) => q !== o && q.sd === o.sd && RS.slot(q) === RS.slot(o) && (q.p > 0 ? o.type !== 'free' : j > i)));
+  for (const sd of ['L', 'R']) {
+    const get = k => st.ost.filter(o => o.sd === sd && RS.slot(o) === k).pop(), open = o => o && !o.p && !o.ed && o.type !== 'free', tpl = o => RS.OST[o.type].pts.map(p => p.slice()), dense = o => o ? RS.R.spline(o.pts, 14) : null, xAt = (P, y, d) => { if (!P) return d; let m = null; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) m = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return m === null ? d : m; };
+    const lat = get('lat'), med = get('med'), inter = get('inter'), trv = get('trv'), end = o => o.pts[o.pts.length - 1];
+    if (open(lat)) { lat.pts = tpl(lat); if (inter && !open(inter)) { const I = dense(inter), t = end(inter); lat.pts = lat.pts.map(p => [p[1] < inter.pts[0][1] - 2 ? p[0] : max(p[0], p[1] > t[1] ? t[0] + 1.4 : xAt(I, p[1], inter.pts[0][0]) + 2.4), p[1]]); } if (med && !open(med)) { const c = crossAt(dense(lat), dense(med)), e = end(lat), m = end(med); if (c) { const P = RS.R.sub(dense(lat), c.l), L = RS.R.len(P); lat.pts = [0, .25, .5, .75, 1].map(k => k ? RS.R.at(P, L * k) : P[0]); } else if (hypot(e[0] - m[0], e[1] - m[1]) < 1.6) lat.pts[lat.pts.length - 1] = m.slice(); } }
+    if (open(med)) { med.pts = tpl(med); if (med.type === 'mob' && lat) { const e = end(lat), T = end(med), S = med.pts[0]; if (e[1] > 28 && e[1] < 36 && e[0] > 2.8) { const x = min(e[0], T[0]), y = e[0] <= T[0] ? e[1] : T[1]; med.pts = med.pts.map(p => [S[0] + (p[0] - S[0]) * (x - S[0]) / (T[0] - S[0]), S[1] + (p[1] - S[1]) * (y - S[1]) / (T[1] - S[1])]); } } if (lat) { const c = crossAt(dense(med), dense(lat)), L = RS.R.len(dense(med)); if (c && c.l < L - .4) { const P = RS.R.sub(dense(med), c.l), l = RS.R.len(P); med.pts = [0, .33, .67, 1].map(k => k ? RS.R.at(P, l * k) : P[0]); } } }
+    if (open(inter)) { const P = dense(lat), Q = dense(med), lx = y => xAt(P, y, P && y > end(lat)[1] ? 0 : 12.5), mx = y => xAt(Q, y, Q && y > end(med)[1] ? 1.5 : 0), T = RS.R.spline(tpl(inter), 14); let top = 22; for (let y = 22; y <= 31; y += .5) { if (lx(y) - mx(y) < 4.4) break; top = y; } inter.pts = [0, .33, .67, 1].map(k => { const y = lerp(16.6, top, k); return [k ? clamp(xAt(T, y, 7), mx(y) + 1.8, max(mx(y) + 1.8, lx(y) - 2.4)) : min(7.4, lx(y) - 2.4), y]; }); }
+    if (open(trv)) { const T = tpl(trv), a = lat ? end(lat).slice() : T[0], b = med ? end(med).slice() : T[2]; if (hypot(a[0] - b[0], a[1] - b[1]) < 1.6) { st.ost = st.ost.filter(o => o !== trv); (RS.fitOst.drop = RS.fitOst.drop || []).push(sd); } else trv.pts = [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .35], b]; }
+  }
+  return st;
+};
+
 /* kenara 2,6 mm'den yakın başlayan kesi kemik kenarından girer */
 const enter = (regs, P) => { const a = P[0], ins = p => regs.some(r => RS.R.has(r, p[0], p[1])); if (!ins(a)) return P; let b = null; for (let i = 0; i < 24; i++) { const c = Math.cos(i * PI / 12), s = Math.sin(i * PI / 12); for (let d = .2; d < 2.7; d += .2) if (!ins([a[0] + c * d, a[1] + s * d])) { if (!b || d < b.d) b = { d, c, s }; break; } } return b ? [[a[0] + b.c * (b.d + .4), a[1] + b.s * (b.d + .4)], ...P] : P; };
 
