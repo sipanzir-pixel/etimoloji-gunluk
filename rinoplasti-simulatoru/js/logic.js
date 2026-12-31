@@ -35,7 +35,7 @@ RS.fitOst = st => {
 const enter = (regs, P) => { const a = P[0], ins = p => regs.some(r => RS.R.has(r, p[0], p[1])); if (!ins(a)) return P; let b = null; for (let i = 0; i < 24; i++) { const c = Math.cos(i * PI / 12), s = Math.sin(i * PI / 12); for (let d = .2; d < 2.7; d += .2) if (!ins([a[0] + c * d, a[1] + s * d])) { if (!b || d < b.d) b = { d, c, s }; break; } } return b ? [[a[0] + b.c * (b.d + .4), a[1] + b.s * (b.d + .4)], ...P] : P; };
 
 RS.derive = (B, st) => {
-  const D = { maxR: max(...st.R) }; D.Zn = y => B.Zd(y) - (y > Y0 && y < 48 ? RS.Rat(st, y) : 0);
+  const D = { maxR: max(...st.R) }; D.Zn = y => B.Zd(y) - (y > Y0 && y < 48 ? RS.Rat(st, y) : 0); /* planlanan çizgi: mukoza çıkarılacak bölgeden önceden sıyrılır */ D.Zp = y => min(D.Zn(y), B.Zd(y) - RS.planR(st, y));
   D.dorsalCut = off => { const P = []; for (let y = 3; y <= 48; y += .5) P.push([D.Zn(y) - .3 - 1.7 * smooth(21, 25, y) + (RS.Rat(st, y) > .03 ? 0 : 1.2), y]); return [...P, [160, 48], [160, 3]]; };
   /* açık çatı */
   const hole = []; D.a = y => 0; { const A = []; for (let y = 21; y <= 47; y += .5) { let a = 0; const zn = D.Zn(y); if (RS.Rat(st, y) > .05) for (let x = 0; x < 12; x += .15) { if (B.Hb.at(x, y) - RS.boneThk(x, y) > zn - .05) a = x + .15; else break; } A.push([y, a]); if (a > .2) hole.push([a, y]); } D.a = y => interp(y, A.map(q => q[0]), A.map(q => q[1])); }

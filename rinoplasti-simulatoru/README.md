@@ -8,7 +8,7 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 
 1. Analiz: üç vaka, yüz ölçümleri
 2. İnsizyon ve flep: ters V transkolumellar ve marjinal insizyon, supraperikondriyal elevasyon
-3. Dorsum: ULC ayrılması, komponent redüksiyon (bistüri, Rubin ve tokmak, raspa)
+3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa)
 4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
 6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
