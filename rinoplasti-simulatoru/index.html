@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Açık rinoplasti simülatörü</title>
-<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
+<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler ve model üzerinde yanıtlanan tip, greft, dorsum ve osteotomi soruları vardır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
@@ -38,6 +38,8 @@
   <ul id="refs"></ul>
   <h3>Kontroller</h3>
   <p>Seçili aletle dokunun üzerinde sürükleyin. Boş alanda sürüklemek kamerayı çevirir; iki parmak, sağ tuş ya da Shift ile kaydırır; tekerlek yaklaştırır. Ctrl+Z geri alır, boşluk tuşu tokmak vurur.</p>
+  <h3>Puanlama</h3>
+  <p>Kapatılan ameliyat 100 üzerinden puanlanır: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Ameliyat öncesinde bozuk olan ölçüler daha ağır sayılır. Puan bu basitleştirilmiş modelin hedeflerine göredir. Puanlarınızı yalnızca siz görürsünüz; claude.ai içinde hesabınızda, başka yerde bu tarayıcıda saklanır.</p>
   <h3>Model hakkında</h3>
   <p>Ölçüler yayınlanmış ortalama anatomik değerlere göre kurulmuştur; yumuşak doku davranışı basitleştirilmiştir. Eğitim ve prova içindir, klinik karar aracı değildir. Yüz ağı: ICT-FaceKit, © 2020 USC Institute for Creative Technologies, MIT lisansı; gerçek bir kişiye ait değildir.</p>
   <button id="dlg-x" type="button" class="pri">Kapat</button>
@@ -50,6 +52,7 @@
 <script src="js/scene.js"></script>
 <script src="js/model.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/egitim.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui.js"></script>
 <script type="module">

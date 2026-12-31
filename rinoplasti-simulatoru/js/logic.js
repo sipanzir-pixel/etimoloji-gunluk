@@ -3,7 +3,7 @@
 const { min, max, abs, hypot, PI, acos, round, floor } = Math, { clamp, lerp, smooth, v, interp } = RS;
 const Y0 = 4, DY = .5, NR = 90;
 RS.newState = c => { const B = RS.S.B, sep = B.sept0; return { v: 1, cs: c, stage: 0, skin: { v: null, done: false, flap: 0 }, plan: [0, 0, 0, 0, 0], R: new Array(NR).fill(0), sep: { L: 0, R: 0 }, muc: [[], []], opp: false, sept: [sep.cart], ost: [], brk: { L: false, R: false }, mv: { L: 0, R: 0 }, ulc: { L: [RS.ulcBase(B, 1)], R: [RS.ulcBase(B, -1)] }, llc: { L: [RS.llcBase()], R: [RS.llcBase()] }, grafts: [], sut: [], dome: [0, 0], pin: false, nid: 1, closed: false, rub: 21.5, sharp: 0 }; };
-RS.PLANY = [38, 31, 24, 16, 9];
+RS.PLANY = [36, 29.5, 23, 16, 9];
 RS.planR = (st, y) => max(0, RS.curve(-y, RS.PLANY.map(q => -q), st.plan) * smooth(43, 36, y) * smooth(4.5, 9, y));
 RS.Rat = (st, y) => { const u = clamp((y - Y0) / DY, 0, NR - 1.001), i = u | 0; return lerp(st.R[i], st.R[i + 1], u - i); };
 RS.Ry = i => Y0 + i * DY;
@@ -80,7 +80,10 @@ RS.metrics = (B, L) => {
   const sup = best(rg(10, 14), p => p[2]); const supra = v.dot(v.sub(sup, sel), nd);
   return { nfa: ang(gl, sel, nfD), nla: dA(lineA(c0, c1), lineA(sn, ls)), goode: (tip[2] - alar) / len, proj: tip[2] - alar, len, hump, dip, hy, supra, tip, sel, sn, prof: P.filter(p => p[1] > -30 && p[1] < 62 && p[2] > 90) };
 };
-RS.width = (B, D, L) => { /* y=22 kemik taban cilt genişliği */ let w = 0; for (const sg of [1, -1]) { const x = 13.4 * sg, p = [x, 21, B.sk.at(x, 21)]; w += abs(x + (L ? RS.field(p, L, [0, 0, 0])[0] : 0)); } return w; };
+/* y=21 kemik taban cilt genişliği, orta hattan her yana: [sol, sağ] */
+RS.sides = (B, L) => [1, -1].map(sg => { const x = 13.4 * sg, p = [x, 21, B.sk.at(x, 21)], a = x + RS.field(p, B.pre, [0, 0, 0])[0]; return abs(a + (L ? RS.field([a, 21, p[2]], L, [0, 0, 0])[0] : 0)); });
+RS.width = (B, D, L) => { const s = RS.sides(B, L); return s[0] + s[1]; };
+RS.ALAR = 37; /* yüz ağında alar taban genişliği, mm */
 
 /* sütür sınıflandırması */
 RS.SUT = { td: ['Transdomal', 'Dom açısını daraltır, projeksiyonu biraz artırır'], htd: ['Hemi-transdomal', 'Sefalik kenarda dom daralması, rim eversiyonu'], id: ['İnterdomal', 'Domları yaklaştırır, simetri ve tip gücü'], lcm: ['Lateral krural mattress', 'Lateral krus konveksitesini düzleştirir'], mc: ['Medial krural', 'Medial krusları birleştirir'], cs: ['Kolumella-septal', 'Tip düşmesini önler, rotasyonu ayarlar'], dg: ['Dom-SEG', 'Domları septal extension grefte asar'], mg: ['Krus-strut', 'Medial krusları struta sabitler'], gs: ['Greft-septum', 'Grefti L-struta sabitler'], gu: ['ULC-spreader', 'ULC medial kenarını spreadera bağlar'], us: ['ULC-septum gerdirme', 'Orta çatıyı yeniden kurar'], fix: ['Greft tespiti', 'Grefti yatağına sabitler'], x: ['Etkisiz sütür', 'Bu iki nokta yapısal bir etki oluşturmuyor'] };

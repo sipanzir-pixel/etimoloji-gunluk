@@ -6,7 +6,7 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 
 ## Aşamalar
 
-1. Analiz: üç vaka, yüz ölçümleri
+1. Analiz: vaka özeti, hedefler, yüz ölçümleri
 2. İnsizyon ve flep: ters V transkolumellar ve marjinal insizyon, supraperikondriyal elevasyon
 3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa)
 4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü
@@ -14,7 +14,15 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
 7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit
 8. Tip: sefalik trim, transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri
-9. Kapama ve sonuç: önce/sonra, ölçümler, ameliyat raporu
+9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, önce/sonra, ölçümler, ameliyat raporu
+
+## Vakalar ve sorular
+
+- Tam vakalar: yedi hazır vaka ve her seferinde yeni bulgularla üretilen rastgele vaka
+- Kısa görevler: yalnızca tip, septal greft alma, dorsum redüksiyonu, osteotomi ve çatı kapatma, orta çatı onarımı. Hasta o aşamaya kadar hazırlanmış gelir.
+- Sorular: tip, greft, dorsum ve osteotomi başlıklarında 53 soru. Yanıt kaydırıcıyla, seçenekle ya da model üzerinde işaretleyerek verilir; doğru durum modelde gösterilir.
+- Puan: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Panelin otomatik yaptığı her adım türü 2 puan düşürür.
+- İlerleme tarayıcıda, claude.ai içinde ayrıca kullanıcının kendi hesabında saklanır.
 
 ## Çalıştırma
 
@@ -32,6 +40,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/scene.js`: ameliyathane, ışık, kamera
 - `js/model.js`: durumdan 3B modele
 - `js/logic.js`: destek, mobilite, ölçüm ve denetim kuralları
+- `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
 - `js/app.js`: alet davranışları, geri alma, kayıt
 - `js/ui.js`: paneller ve kaynak listesi
 - `data/face.js`: yüz ağı (`tools/build_face.py` ile üretilir)

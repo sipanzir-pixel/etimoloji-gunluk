@@ -6,11 +6,22 @@ const TIP = [0, 1, 130.8], TD = [0, -.79, .613], ND = [0, .613, .79];
 
 /* ---- Vaka tanımları: nötr yüzün üzerine ameliyat öncesi biçim ---- */
 RS.CASES = [
-  { id: 'hump', ad: 'Dorsal hump, düşük tip', not: 'Osseokartilajinöz hump, hafif pitotik ve bulböz tip, geniş kemik taban', hump: 3.4, hy: 23, hs: 9, tip: [0, -2.4, -1.0], bulb: 1.1, wide: 1.3, mid: .3 },
-  { id: 'wide', ad: 'Geniş piramit, bulböz tip', not: 'Düz dorsum, geniş kemik çatı, belirgin bulböz ve az projekte tip', hump: .8, hy: 24, hs: 8, tip: [0, -.8, -2.0], bulb: 2.0, wide: 2.8, mid: 1.1 },
-  { id: 'tension', ad: 'Gergin (tension) burun', not: 'Yüksek kartilajinöz dorsum, aşırı projekte ve dar tip', hump: 2.6, hy: 17, hs: 12, tip: [0, -.6, 3.4], bulb: -.2, wide: .2, mid: -.4 }
+  { id: 'hump', ad: 'Dorsal hump, düşük tip', not: 'Osseokartilajinöz hump, hafif pitotik ve bulböz tip, geniş kemik taban', cins: 'K', yas: 27, yak: 'Yandan görünen kemerden ve gülerken düşen burun ucundan yakınıyor.', hump: 3.4, hy: 23, hs: 9, tip: [0, -2.4, -1.0], bulb: 1.1, wide: 2.0, mid: .3 },
+  { id: 'wide', ad: 'Geniş piramit, bulböz tip', not: 'Düz dorsum, geniş kemik çatı, belirgin bulböz ve az projekte tip', cins: 'K', yas: 31, yak: 'Burnunu önden geniş, ucunu yuvarlak buluyor.', hump: .8, hy: 24, hs: 8, tip: [0, -.8, -2.0], bulb: 2.0, wide: 2.8, mid: 1.1 },
+  { id: 'tension', ad: 'Gergin (tension) burun', not: 'Yüksek kartilajinöz dorsum, aşırı projekte ve dar tip', cins: 'E', yas: 34, yak: 'Burnunun fazla öne çıktığını söylüyor, eforla burun tıkanıklığı var.', hump: 2.6, hy: 17, hs: 12, tip: [0, -.6, 2.6], bulb: -.2, wide: .2, mid: -.4 },
+  { id: 'droop', ad: 'Uzun burun, pitotik tip', not: 'Belirgin düşük ve az projekte tip, küçük hump, zayıf tip desteği', cins: 'E', yas: 52, yak: 'Yıllar içinde burun ucunun düştüğünü, nefesinin zorlaştığını söylüyor.', hump: 1.7, hy: 22, hs: 10, tip: [0, -4.2, -1.8], bulb: .5, wide: .8, mid: 0 },
+  { id: 'big', ad: 'Büyük hump, dar orta çatı', not: 'Yüksek kemik ve kıkırdak hump, kısa nazal kemik, inverted-V riski', cins: 'K', yas: 24, yak: 'Yandan görünümünden rahatsız.', hump: 4.3, hy: 22, hs: 10, tip: [0, -1.5, -.4], bulb: .4, wide: 2.5, mid: -.8 },
+  { id: 'asym', ad: 'Asimetrik kemik piramit', not: 'Eski travma: sol yan duvar geniş, sağ yan duvar dik; hafif hump', cins: 'E', yas: 29, yak: 'Travma sonrası burnunun önden eğri göründüğünü söylüyor.', hump: 2.2, hy: 25, hs: 8, tip: [0, -1.6, -.4], bulb: .7, wide: [3.0, .3], mid: .2 },
+  { id: 'under', ad: 'Az projekte, bulböz tip', not: 'Zayıf medial krus, yuvarlak ve basık tip, düz dorsum', cins: 'K', yas: 22, yak: 'Burun ucunun basık ve belirsiz olmasından yakınıyor.', hump: 1.0, hy: 24, hs: 9, tip: [0, -1.4, -4.0], bulb: 1.7, wide: .9, mid: .3 }
 ];
-RS.casePre = c => ({ dors: y => c.hump * exp(-(((y - c.hy) / c.hs) ** 2)), bony: [-c.wide, -c.wide], mid: [c.mid, c.mid], tip: c.tip, bulb: c.bulb });
+RS.casePre = c => { const w = Array.isArray(c.wide) ? c.wide : [c.wide, c.wide]; return { dors: y => c.hump * exp(-(((y - c.hy) / c.hs) ** 2)), bony: [-w[0], -w[1]], mid: [c.mid, c.mid], tip: c.tip, bulb: c.bulb }; };
+/* rastgele vaka: birbiriyle uyumlu 2-4 bulgu */
+RS.randCase = n => {
+  const r = RS.rng(n * 7919 + 13), u = (a, b) => Math.round((a + (b - a) * r()) * 10) / 10, cins = r() < .55 ? 'K' : 'E', N = [], c = { id: 'r' + n, ad: 'Rastgele vaka ' + n, cins, yas: Math.round(19 + r() * 32), hump: u(.3, .9), hy: u(21, 24), hs: u(8, 10), tip: [0, u(-1, -.2), u(-.6, .4)], bulb: u(0, .4), wide: u(.4, 1), mid: u(-.2, .3) };
+  const F = [() => { c.hump = u(2.4, 4.8); c.hy = u(18, 25); N.push(c.hy < 20.5 ? 'ağırlıklı kartilajinöz hump' : 'osseokartilajinöz hump'); }, () => { c.tip[1] = u(-4.4, -2.4); N.push('düşük tip'); }, () => { c.bulb = u(1.2, 2.2); N.push('bulböz tip'); }, () => { if (r() < .35) { c.wide = r() < .5 ? [u(2.4, 3.2), u(.2, .6)] : [u(.2, .6), u(2.4, 3.2)]; N.push('asimetrik kemik taban'); } else { c.wide = u(1.9, 3); N.push('geniş kemik taban'); } }, () => { if (r() < .4) { c.tip[2] = u(1.4, 2.2); N.push('aşırı projekte tip'); } else { c.tip[2] = u(-4, -2.4); N.push('az projekte tip'); } }];
+  for (let i = F.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[F[i], F[j]] = [F[j], F[i]]; } F.slice(0, 2 + Math.floor(r() * 2.6)).forEach(f => f());
+  const t = N.join(', '); c.not = t[0].toLocaleUpperCase('tr') + t.slice(1); c.yak = cins === 'K' ? 'Burnunun yüzüyle uyumlu ve doğal görünmesini istiyor.' : 'Burnunun düzelmesini ama doğal kalmasını istiyor.'; return c;
+};
 
 /* ---- Yumuşak doku yer değiştirme alanı (redrape) ---- */
 RS.field = (p, L, out) => {
