@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Açık rinoplasti simülatörü</title>
-<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Kapamadan sonra iyileşme süreci 1. günden 1. yıla kadar izlenir, önce ve sonra karşılaştırılır, ameliyat notu kopyalanır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler ve model üzerinde yanıtlanan tip, greft, dorsum ve osteotomi soruları vardır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
+<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Eğri septumda septoplasti yapılır, spreader greft ile spreader flep karşılaştırılır, internal valv kesiti ve inspiryumda yan duvar hareketi izlenir. Kapamadan sonra iyileşme süreci 1. günden 1. yıla kadar izlenir, önce ve sonra karşılaştırılır, ameliyat notu kopyalanır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler, süreli ve ipucusuz sınav modu, model üzerinde yanıtlanan tip, greft, dorsum, osteotomi ve hava yolu soruları vardır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
@@ -32,6 +32,8 @@
   <div id="cur" hidden></div>
   <div id="mark" hidden></div>
   <div id="olc" hidden></div>
+  <div id="air" hidden></div>
+  <div id="clk" role="timer" aria-label="Kalan süre" hidden></div>
   <div id="say" role="status" aria-live="polite"></div>
   <div id="load"><p id="load-t">Kütüphaneler indiriliyor</p><p id="load-s">İlk açılış birkaç saniye sürer.</p></div>
 </main>
@@ -46,6 +48,10 @@
   <p>Klavye: 1-9 aşamalar, N nasıl yapılır, P geniş ekran, K önce ve sonra karşılaştırması, boşluk tokmak, Ctrl+Z geri al, Ctrl+Y yinele. Geri al düğmesi her modülde modelin sol altındadır; bir aşamayı tümden geri almak için o aşamanın panelindeki "Bu aşamayı baştan al" düğmesini kullanın.</p>
   <h3>Puanlama</h3>
   <p>Kapatılan ameliyat 100 üzerinden puanlanır: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Ameliyat öncesinde bozuk olan ölçüler daha ağır sayılır. Puan bu basitleştirilmiş modelin hedeflerine göredir. Puanlarınızı yalnızca siz görürsünüz; claude.ai içinde hesabınızda, başka yerde bu tarayıcıda saklanır.</p>
+  <h3>Sınav modu</h3>
+  <p>"Vakalar ve sorular" menüsünden başlar. Hastayı inceleyip planınızı yazarsınız; plan kilitlenince ameliyat başlar. Hedefler, denetimler, gösterimler ve otomatik adımlar gizlidir, geri alma açıktır. Plan 30, ameliyat 70 puandır. Süre dolarsa burun olduğu gibi kapatılıp puanlanır. Sayfa yenilenirse süren sınav silinir.</p>
+  <h3>Hava yolu</h3>
+  <p>Kesit burun sırtına dik, internal valv düzeyindedir. Valv açısının başlangıç değeri yayınlanmış ortalamaya göredir; işlemlerin açıya katkısı, yan duvarın çökme miktarı ve akım yüzdesi modelin varsayımıdır. Açı ile yakınma arasındaki ilişki çalışmalarda zayıf bulunmuştur.</p>
   <h3>İyileşme süreci</h3>
   <p>Kapamadan sonra 1. gün, 1. hafta, 1. ay ve 1. yıl görünümleri açılır. Geç dönemde tip kaybı yayınlanmış ortalamalara göre hesaplanır; ödemin miktarı ve desteksiz tipteki kayıp modelin varsayımıdır. Gerçek iyileşme kişiden kişiye değişir.</p>
   <h3>Model hakkında</h3>
@@ -63,7 +69,9 @@
 <script src="js/iyilesme.js"></script>
 <script src="js/olcum.js"></script>
 <script src="js/rehber.js"></script>
+<script src="js/havayolu.js"></script>
 <script src="js/egitim.js"></script>
+<script src="js/sinav.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui.js"></script>
 <script type="module">

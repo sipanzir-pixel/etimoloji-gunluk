@@ -9,10 +9,10 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 1. Analiz: vaka özeti, hedefler, yüz ölçümleri. Tabloda seçilen ölçüm (nazofrontal ve nazolabial açı, projeksiyon / boy, hump, kemik taban) model üzerinde çizilir
 2. İnsizyon ve flep: isteğe bağlı adrenalinli infiltrasyon, ters V transkolumellar kesi, 2-3 mm vestibüle dönüş ve medial krus kenarından alar kanada yay çizen marjinal insizyon, supraperikondriyal elevasyon
 3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa). Rubin ilerledikçe kemik hump üstünde ayrılır, son vuruşta tek parça çıkar; açık çatının ham kemik kenarları ve ameliyat öncesi dorsum çizgisi görünür
-4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü
+4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü. Eğri septumda septoplasti: kaudal septumun maksiller krestten ve spinadan ayrılması, alt kenardan şerit çıkarılması, anterior nazal spinaya sütür
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
 6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
-7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit
+7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit. Dorsum indirildiyse fazla ULC pensetle içe katlanıp spreader flep olarak dikilebilir
 8. Tip: sefalik trim, yeni dom noktası (lateral krural steal), transdomal, hemi-transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri. Isırıkların yeri ve aralığı sonucu değiştirir; cilt geçici olarak örtülüp sonuç görülebilir
 9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, iyileşme süreci, kaydırmalı önce/sonra, kopyalanabilir ameliyat notu, ameliyat raporu
 
@@ -21,6 +21,18 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 ## Geri alma
 
 "Geri al" ve "Yinele" ameliyatın bütün aşamalarında, kısa görevlerde ve sorularda modelin sol altındadır. Düğme hangi işlemin geri alınacağını yazar. Bir aşamada birden çok işlem yapıldıysa panelin altındaki "Bu aşamayı baştan al" hepsini birden geri alır; sonraki aşamalarda yapılanlar da birlikte gider ve tek "Yinele" hepsini geri getirir. Son 20 işlem sayfa yenilense de geri alınabilir. Sorularda yanıt vermeden önceki seçim, ayar ya da işaret geri alınır.
+
+## Hava yolu
+
+Burun sırtına dik internal valv kesiti ve nostrillerden görünüm. Nefes dinlenme, sakin, derin inspiryum ya da Cottle manevrası olarak seçilir; yan duvar modelde hareket eder. Greftsiz dikiş, spreader greft ve spreader flep aynı burunda yan yana karşılaştırılır. Alar batten, lateral krus strut ve rim greft çökmeyi azaltır.
+
+- Başlangıç açısı beyaz hastalardaki 11,4° ortalamaya göredir ([Suh 2008](https://doi.org/10.1080/00016480701663391))
+- Spreader greft ve spreader flep sonrası açı ve solunum sonuçları benzerdir ([Keyhan 2022](https://doi.org/10.1093/asj/sjab409))
+- İşlemlerin açıya katkısı, çökme miktarı ve akım yüzdesi modelin varsayımıdır. Açı ile yakınma arasındaki ilişki zayıftır ([Shafik 2020](https://doi.org/10.1016/j.bjorl.2019.08.009))
+
+## Sınav modu
+
+Süreli (15, 25 ya da 40 dk) ve ipucusuz vaka. Önce bulgular ve ameliyat planı yazılır, plan kilitlenince ameliyat başlar. Hedefler, denetimler, gösterimler ve otomatik adımlar gizlidir. Plan 30, ameliyat 70 puandır; sonuçta plan, yapılan ve önerilen yan yana gösterilir. Önerilen plan vakanın ölçülerinden hesaplanır.
 
 ## İyileşme süreci
 
@@ -32,9 +44,9 @@ Kapamadan sonra 1. gün, 1. hafta, 1. ay ve 1. yıl görünümleri açılır. Ma
 
 ## Vakalar ve sorular
 
-- Tam vakalar: yedi hazır vaka ve her seferinde yeni bulgularla üretilen rastgele vaka
-- Kısa görevler: yalnızca tip, septal greft alma, dorsum redüksiyonu, osteotomi ve çatı kapatma, orta çatı onarımı. Hasta o aşamaya kadar hazırlanmış gelir.
-- Sorular: tip, greft, dorsum ve osteotomi başlıklarında 54 soru. Yanıt kaydırıcıyla, seçenekle ya da model üzerinde işaretleyerek verilir; doğru durum modelde gösterilir.
+- Tam vakalar: sekiz hazır vaka ve her seferinde yeni bulgularla üretilen rastgele vaka
+- Kısa görevler: yalnızca tip, septal greft alma, dorsum redüksiyonu, osteotomi ve çatı kapatma, orta çatı onarımı, eğri septum düzeltme. Hasta o aşamaya kadar hazırlanmış gelir.
+- Sorular: tip, greft, dorsum, osteotomi, septum ve hava yolu başlıklarında 63 soru. Yanıt kaydırıcıyla, seçenekle ya da model üzerinde işaretleyerek verilir; doğru durum modelde gösterilir.
 - Puan: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Panelin otomatik yaptığı her adım türü 2 puan düşürür.
 - İlerleme tarayıcıda, claude.ai içinde ayrıca kullanıcının kendi hesabında saklanır.
 
@@ -56,8 +68,10 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/logic.js`: destek, mobilite, ölçüm ve denetim kuralları
 - `js/iyilesme.js`: iyileşme süreci, geç sonuç, ameliyat notu
 - `js/olcum.js`: yüz analizi ölçümlerinin model üzerinde gösterimi
+- `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
+- `js/sinav.js`: sınav modu, plan formu ve plan puanı
 - `js/app.js`: alet davranışları, geri alma, kayıt
 - `js/ui.js`: paneller ve kaynak listesi
 - `data/face.js`: yüz ağı (`tools/build_face.py` ile üretilir)

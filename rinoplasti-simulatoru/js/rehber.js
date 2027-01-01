@@ -24,7 +24,11 @@ RS.demo = (A, K) => {
     if (K.exposure() < .6) return { id: 'cottle', v: 'sagittal', t: 'Mukozayı kıkırdak üzerinden geniş, üst üste binen hareketlerle sıyırın.', P: [[114, -1], [98, -1], [112, 4], [96, 6], [111, 10], [96, 13], [108, 17], [97, 20]].map(q => mid(...q)) };
     const free = st.sept.filter(r => !A.strutPiece(r)).sort((a, b) => R.area(b) - R.area(a))[0];
     if (free) { const o = R.obb(free).c; return { id: 'forceps', v: 'sagittal', taps: 1, t: 'Serbest kıkırdağa bir kez dokunun; greft masasına gider.', P: [mid(...o), mid(...o)] }; }
-    if (!st.grafts.some(g => g.src === 'septum')) return { id: 'blade15', v: 'sagittal', t: 'Rehber hattı izleyerek tek parça kesin. Hattın iki ucu septumun kenarına ulaşmalı, yoksa parça bağlı kalır.', P: () => { const P = K.guideP(ui.guide || 12); return P && P.filter((_, k) => k % 3 === 0 || k === P.length - 1); } };
+    if (B.dev) { const on = (z, y, a = 1.3) => [a + max(0, RS.devAt(D.dv, z, y)), y, z];
+      if (!K.freed()) return { id: 'freer', v: 'sagittal', t: 'Freer ucunu septumun alt kenarında, mor hat boyunca önden arkaya sürükleyin; kıkırdak maksiller krestten ve spinadan ayrılır.', P: K.CR.filter((_, k) => k % 3 === 0).map(q => on(...q)) };
+      if (D.trim < 1.2) return { id: 'blade15', v: 'sagittal', t: 'Alt kenarın 2-3 mm üstünden, kaudal kenardan arkaya doğru kesin. Ayrılan şeridi sonra pensetle alın.', P: R.resample(K.trimP(), 1.2).map(q => on(...q)) };
+      if (!D.ans) { const q = K.sePt(); return { id: 'needle', v: 'sagittal', taps: 1, t: 'Kaudal septumun alt köşesinden girin, anterior nazal spinadan çıkın. Septum orta hatta sabitlenir.', P: [on(q.u, q.v), [1.3, RS.ANS[1], RS.ANS[2]]] }; } }
+    if (!st.grafts.some(g => g.src === 'septum' && R.area(g.r) > 90)) return { id: 'blade15', v: 'sagittal', t: 'Rehber hattı izleyerek tek parça kesin. Hattın iki ucu septumun kenarına ulaşmalı, yoksa parça bağlı kalır.', P: () => { const P = K.guideP(ui.guide || 12); return P && P.filter((_, k) => k % 3 === 0 || k === P.length - 1); } };
     return { id: 'forceps', t: 'Greft alındı. Sırada greft masası var.' };
   }
   if (i === 4) {
@@ -40,7 +44,8 @@ RS.demo = (A, K) => {
     const sd = ui.side === 'R' ? 'R' : 'L', f = top(sd); return { id: 'hand', cur: 1, v: 'on', t: 'Parmakla yan duvarı tutup orta hatta doğru itin. İlk itişte kemik mobilize olur, sonra konumunu ayarlarsınız.', P: [f(10.5 * SG[sd], 21), f(6.5 * SG[sd], 21)] };
   }
   if (i === 6) {
-    if (!open) return need; if (!sel) return { t: 'Panelde bir greft seçin, sonra yatağını belirleyin.' }; if (!sel.place) return { t: 'Panelden yatak seçin; greft oraya yerleşir. Sonra pensetle konumlandırın.' };
+    if (!open) return need; const fo = ['L', 'R'].find(s => D.flp[s] && !D.flp[s].fix); if (fo) { const y = 14; return { id: 'needle', v: 'dorsum', taps: 1, t: 'Katlanan ULC kenarına, sonra septumun sırtına dokunun; flep septuma dikilir.', P: [anc({ o: 'ulc', s: fo, u: SG[fo] * .9, v: y }), anc({ o: 'sept', u: D.Zn(y) - .6, v: y, s: 0 })] }; }
+    if (!sel) return { t: 'Panelde bir greft seçin, sonra yatağını belirleyin.' }; if (!sel.place) return { t: 'Panelden yatak seçin; greft oraya yerleşir. Sonra pensetle konumlandırın.' };
     const bed = D.beds[sel.place.bed], bb = R.bbox(sel.r), L = bb[2] - bb[0], a = { o: 'graft', id: sel.id, u: L * .12, v: 0 }, sd = bed.s < 0 ? 'R' : 'L', p = anc(a);
     if (!D.nS(sel)) { const two = { spreader: () => anc({ o: 'ulc', s: sd, u: SG[sd] * 2.4, v: p[1] }), onlay: () => anc({ o: 'ulc', s: 'L', u: 3, v: 15 }), strut: () => anc({ o: 'llc', s: 'L', u: 12, v: 0 }), shield: () => anc({ o: 'llc', s: 'L', u: 22.5, v: 0 }), cap: () => anc({ o: 'llc', s: 'L', u: 23.5, v: 0 }), seg: () => anc({ o: 'graft', id: sel.id, u: -L * .36, v: 0 }) }[bed.rol] || (() => anc({ o: 'llc', s: sd, u: 32, v: 1 })); return { id: 'needle', taps: 1, t: bed.rol === 'seg' ? 'Giriş için grefte, çıkış için septuma dokunun. Dönmemesi için en az iki sütür koyun.' : 'Giriş için grefte, çıkış için komşu kıkırdağa dokunun. İkinci dokunuşta sütür bağlanır.', P: [p, two()] }; }
     return { id: 'forceps', t: 'Grefti pensetle tutup sürükleyin; yatağı içinde kayar. İnce ayar için paneldeki kaydırıcıları kullanın.', P: [p, v.mad(p, bed.U, 4)] };
