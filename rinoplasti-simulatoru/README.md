@@ -7,8 +7,8 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 ## Aşamalar
 
 1. Analiz: vaka özeti, hedefler, yüz ölçümleri. Tabloda seçilen ölçüm (nazofrontal ve nazolabial açı, projeksiyon / boy, hump, kemik taban) model üzerinde çizilir
-2. İnsizyon ve flep: isteğe bağlı adrenalinli infiltrasyon, ters V transkolumellar ve marjinal insizyon, supraperikondriyal elevasyon
-3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa)
+2. İnsizyon ve flep: isteğe bağlı adrenalinli infiltrasyon, ters V transkolumellar kesi, 2-3 mm vestibüle dönüş ve medial krus kenarından alar kanada yay çizen marjinal insizyon, supraperikondriyal elevasyon
+3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa). Rubin ilerledikçe kemik hump üstünde ayrılır, son vuruşta tek parça çıkar; açık çatının ham kemik kenarları ve ameliyat öncesi dorsum çizgisi görünür
 4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
 6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo

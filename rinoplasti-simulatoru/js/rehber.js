@@ -6,7 +6,7 @@ RS.demo = (A, K) => {
   const { chain, D, B, M, S, st, ui, R, v } = K, i = ui.stage, open = st.skin.flap > .3, cam = S.cam, e = cam.matrixWorld.elements, up = () => [cam.matrixWorld.elements[4], cam.matrixWorld.elements[5], cam.matrixWorld.elements[6]], px = () => 2 * S.rig.d * Math.tan(cam.fov * Math.PI / 360) / max(1, S.r.domElement.clientHeight), BD = (x, y) => [S.BD.x + x, S.BD.y + y, S.BD.z + 1.7], need = { t: 'Önce flebi kaldırın: İnsizyon ve flep aşamasına dönün ya da paneldeki düğmeyi kullanın.' };
   const anc = a => { const q = M.anchor(a, D, st); return q && q.p; }, sel = st.grafts.find(g => g.id === ui.sel && !g.gone);
   if (i === 1) {
-    if (!st.skin.done) return { id: 'blade15', v: 'bazal', t: 'Mor hattı baştan sona izleyin: bir yanda marjinal hat, kolumellada ters V, öbür yanda marjinal hat.', P: chain.filter((_, k) => k % 3 === 0 || k === chain.length - 1).map(c => v.mad(c.p, c.n, .3)) };
+    if (!st.skin.done) return { id: 'blade15', v: 'bazal', t: 'Mor hattı baştan sona izleyin: alar kanattan nostril apeksine, medial krus kenarından kolumellaya, ters V, sonra öbür yanda aynı yay.', P: chain.filter((_, k) => k % 3 === 0 || k === chain.length - 1).map(c => v.mad(c.p, c.n, .3)) };
     if (st.skin.flap < .8) return { id: 'scissors', v: 'bazal', t: 'Burun ucundan tutup ekranda yukarı doğru sürükleyin; flep kalkar.', P: () => { const p = [0, -3.5, 128.5]; return [p, v.mad(p, up(), 190 * px())]; } };
     return null;
   }
@@ -16,7 +16,7 @@ RS.demo = (A, K) => {
     if (max(...st.plan) < .05) return { id: 'blade15', v: 'dyan', cur: 1, t: 'Mor noktalardan birini tutup arkaya sürükleyin; yeni dorsum çizgisi oluşur.', P: () => { const h = K.prep().find(q => q.i === 2); return h && [h.q, [h.q[0], h.q[1] + .4, h.q[2] - 3.2]]; } };
     const left = (a, b) => st.R.some((r, k) => { const y = RS.Ry(k); return y > a && y < b && RS.planR(st, y) > r + .3; });
     if (left(8.5, 20.5)) return { id: 'blade15', v: 'dyan', t: 'Yeni çizgi üzerinden, supratipten rinion yönüne kesin; öndeki kıkırdak çıkar.', P: () => { const P = []; for (let y = 6.5; y <= 21.5; y += 1) P.push([2.6, y, B.Zd(y) - RS.planR(st, y)]); return P; } };
-    if (left(21, 44)) return { id: 'rubin', v: 'dyan', hit: 1, taps: 1, t: 'Dorsum üzerine art arda dokunun; her vuruşta Rubin osteotom ilerler. Boşluk tuşu da vurur.', P: () => { const p = [1.6, 27, D.Zn(27) + .4]; return [p, p, p, p]; } };
+    if (left(21, 44)) return { id: 'rubin', v: 'dyan', hit: 1, taps: 1, t: 'Dorsum üzerine art arda dokunun; her vuruşta Rubin osteotom ilerler, hump üstünde ayrılır ve son vuruşta çıkar. Boşluk tuşu da vurur.', P: () => { const p = [1.6, 27, D.Zn(27) + .4]; return [p, p, p, p]; } };
     return { id: 'rasp', v: 'dyan', t: 'Kemik dorsum üzerinde ileri geri sürükleyin; her geçiş ince bir tabaka alır.', P: () => [25, 36, 25, 36, 25].map(y => [1.6, y, D.Zn(y) + .2]) };
   }
   if (i === 3) {

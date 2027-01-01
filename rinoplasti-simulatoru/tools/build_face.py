@@ -67,7 +67,9 @@ def cc(V, F, attr):
 V, F, ring = cc(V, F, ring)
 T = np.vstack([F[:, [0, 1, 2]], F[:, [0, 2, 3]]])
 
-# --- kesi alanları: f>0 flep tarafı
+# --- kesi: kolumella ortasında ters V, 2-3 mm vestibüle dönüş, medial krus kaudal kenarı boyunca yay,
+#     apekste rimin 3 mm gerisi, sonra lateral krus kaudal kenarı. Hat rimden laterale doğru uzaklaşır.
+#     (Rohrich ve ark. 2020, 10.1097/GOX.0000000000002679)
 def patch_x(y):                            # flep yan sınırı (nazofasiyal oluk)
     return np.interp(y, [-13, -9, 0, 10, 20, 32, 40, 47], [15, 18.5, 20.5, 20.5, 18, 13, 9.5, 7.5])
 x, y, z = V.T
@@ -75,13 +77,69 @@ in_nose = (np.abs(x) < patch_x(y)) & (y < 46) & (y > -13) & (z > 96)
 N = np.zeros_like(V)
 for t in T: N[t] += np.cross(V[t[1]] - V[t[0]], V[t[2]] - V[t[0]])
 N /= np.linalg.norm(N, axis=1)[:, None]
-r = np.stack([x - np.sign(x) * 7.0, 0 * x, z - 110.5], 1); r /= np.linalg.norm(r, axis=1)[:, None] + 1e-9
-f_ring = np.where(ring < 15.5, ((N * r).sum(1) + .42) * 3, 50.0)   # marjinal insizyon: rimin hemen içi
-zc = 121.2 + 1.7 * np.clip(1 - np.abs(x) / 1.6, 0, 1)      # ters-V transkolumellar
-colm = (np.abs(x) < 7.5) & (y < -2.0) & (z < 127)
-f_col = np.where(colm, z - zc, 50.0)
-f_low = np.where((y < -3) & (np.abs(x) < 11.5) & (z < 115.5), -5.0, 50.0)       # nostril tabanı sabit
-f = np.minimum(np.minimum(f_ring, f_col), f_low)
+EL = 1.12; fw = np.array([0, np.sin(EL), -np.cos(EL)]); up = np.array([0, np.cos(EL), np.sin(EL)])      # bazal bakış: derinlik ve yukarı
+OR = np.array([0, -3, 119.]); CX, CV = 7.6, -3.5                                                      # nostril merkezi (+x yarı)
+near = T[(V[T][:, :, 0].min(1) > -1.5) & (V[T][:, :, 0].max(1) < 30) & (V[T][:, :, 1].min(1) > -19) & (V[T][:, :, 1].max(1) < 16) & (V[T][:, :, 2].min(1) > 90)]
+def ray(o, d):
+    """En yakın üçgen: nokta ve düzgünleştirilmiş normal."""
+    a, e1, e2 = V[near[:, 0]], V[near[:, 1]] - V[near[:, 0]], V[near[:, 2]] - V[near[:, 0]]
+    h = np.cross(d, e2); q = (e1 * h).sum(1); q[np.abs(q) < 1e-9] = 1e-9; s = o - a; u = (s * h).sum(1) / q
+    k = np.cross(s, e1); w = (k @ d) / q; t = (e2 * k).sum(1) / q
+    ok = (u > -1e-4) & (w > -1e-4) & (u + w < 1.0001) & (t > 1e-3)
+    if not ok.any(): return None
+    i = np.where(ok)[0][np.argmin(t[ok])]; n = (1 - u[i] - w[i]) * N[near[i, 0]] + u[i] * N[near[i, 1]] + w[i] * N[near[i, 2]]
+    return o + d * t[i], n / np.linalg.norm(n)
+def wall(deg):
+    """Vestibül duvarı: nostril kenarından içeri doğru noktalar ve yay uzunluğu. 180 medial, 90 apeks, 0 lateral."""
+    a = np.radians(deg); d = np.array([np.cos(a), 0, 0]) + up * np.sin(a); P = []
+    for s in np.arange(14, -12, -.12):
+        h = ray(OR + np.array([CX, 0, 0]) + up * CV + fw * s, d)
+        if h is None or h[1] @ d > -.6:
+            if len(P) and s < 8: break
+            continue
+        P.append(h)
+    P = P[::-1]; L = np.r_[0, np.cumsum([np.linalg.norm(P[i + 1][0] - P[i][0]) for i in range(len(P) - 1)])]
+    return P, L
+def vest(deg, dep):
+    P, L = wall(deg); i = int(np.searchsorted(L, dep)); return P[min(i, len(P) - 1)]
+def colu(xx, sv): return ray(OR + np.array([xx, 0, 0]) - 60 * fw + up * sv, fw)
+LV = -3.7                                  # kolumella ortası (bazal bakışta, mm)
+way = [colu(a, LV + b) for a, b in ((.001, 1.9), (.55, 1.25), (1.1, .6), (1.6, .05), (2.2, 0), (2.8, .02))]
+vst = [(178, .4), (174, 1.4), (167, 2.1), (157, 2.4), (146, 2.5), (134, 2.6), (121, 2.8), (107, 3.0), (93, 3.1), (79, 3.3), (65, 3.6), (51, 4.0), (37, 4.6), (23, 5.2), (10, 5.6), (-2, 5.8)]
+ext = [(-11, 4.6), (-16, 3.0), (-19, 1.4), (-21, .1)]
+way += [vest(*q) for q in vst]; nI = len(way) - 1; way += [vest(*q) for q in ext]; nR = len(way) - 1
+# menteşe: kesinin bittiği yerden supraalar oluğa. Alar tabanlar yüzde kalır, flep buradan döner (kesi değil)
+way += [ray(np.array([40., a, b]), np.array([-1., 0, 0])) for a, b in ((-3.6, 111.5), (-1.6, 109.2), (1, 106.6), (4, 104), (7.5, 101), (11, 98))]
+def spline(P, k=24):
+    Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); o = []
+    for i in range(1, len(Q) - 2):
+        for j in range(k):
+            t = j / k; o.append(.5 * (2 * Q[i] + (Q[i + 1] - Q[i - 1]) * t + (2 * Q[i - 1] - 5 * Q[i] + 4 * Q[i + 1] - Q[i + 2]) * t * t + (3 * Q[i] - Q[i - 1] - 3 * Q[i + 1] + Q[i + 2]) * t ** 3))
+    return np.array(o + [Q[-2]])
+WP, WN = np.array([w[0] for w in way]), np.array([w[1] for w in way]); WP[0, 0] = 0
+K = 24; cP, cN = np.vstack([WP[0] + (WP[3] - WP[0]) * np.linspace(0, 1, 3 * K, endpoint=False)[:, None], spline(WP[3:], K)]), spline(WN, K)   # V kolları düz
+cN /= np.linalg.norm(cN, axis=1)[:, None]; tan = np.gradient(cP, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]
+side = np.cross(tan, cN); nInc = nI * K                         # flep tarafı
+if side[2 * K] @ up < 0: side = -side
+Q = np.abs(V) * [1, 0, 0] + V * [0, 1, 1]; f_cur = np.full(len(V), -9.0); par_c = np.zeros(len(V))
+zone = np.where((np.abs(x) < 20) & (y > -17) & (y < 9) & (z > 98) & (z < 130))[0]
+jR = nR * K; lat = np.zeros(len(V), bool)
+def near_c(i, j0, j1):
+    df = Q[i] - cP[j0:j1]; d2 = (df ** 2).sum(1); j = int(np.argmin(d2)); return np.sqrt(d2[j]) * (1 if df[j] @ side[j0 + j] > 0 else -1), j0 + j
+sv = (V - OR) @ up
+th = np.degrees(np.arctan2(sv - CV, np.abs(x) - CX))
+rr = np.array([1., 0, 0]) * (np.abs(x) - CX)[:, None] + up * (sv - CV)[:, None]; rr /= np.linalg.norm(rr, axis=1)[:, None] + 1e-9
+nr = (N * [1, 1, 1] * np.stack([np.sign(x) + (x == 0), 0 * x + 1, 0 * x + 1], 1) * rr).sum(1)
+f_ring = np.where(ring < 15.5, (nr + .42) * 3, 50.0)
+inside = (ring < 15.5) & (nr < .1)
+colm = (np.abs(x) < 4.6) & (y < -2.0) & (z < 125) & (z > 105)
+for i in zone:
+    if inside[i] or colm[i]: f_cur[i], par_c[i] = near_c(i, 0, jR + 6)
+    elif abs(x[i]) > 9 and y[i] < 9: f_cur[i], par_c[i] = near_c(i, jR - 6, len(cP)); lat[i] = True
+f_cur[inside & (y > 4)] = -5                                                                      # derin vestibül
+f_up = np.where(inside | colm | lat, f_cur, np.maximum(f_ring, .6))
+f_low = np.where((y < -3) & (np.abs(x) < 11.5) & (z < 115.5) & ~((f_cur > 0) & inside), -5.0, 50.0)       # nostril tabanı sabit
+f = np.minimum(f_up, f_low)
 
 V = list(map(tuple, V)); R = [0] * len(V); fl = list(f); lo = list(f_low < 0); cache = {}
 def cut(a, b):
@@ -89,7 +147,7 @@ def cut(a, b):
     if k not in cache:
         t = fl[a] / (fl[a] - fl[b]); t = min(max(t, .02), .98)
         cache[k] = len(V); V.append(tuple(np.array(V[a]) * (1 - t) + np.array(V[b]) * t))
-        R.append(0 if lo[a] or lo[b] else 1); fl.append(0.0); lo.append(False)
+        R.append(1 if par_c[a] <= nInc and par_c[b] <= nInc and abs(fl[a]) < 3 and abs(fl[b]) < 3 and not (lo[a] or lo[b]) else 0); fl.append(0.0); lo.append(False)
     return cache[k]
 inn = list(in_nose); flap, rest = [], []
 for t in T:

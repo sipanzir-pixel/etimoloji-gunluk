@@ -52,6 +52,7 @@ RS.progress = onChange => {
 /* ================= kaynaklar ================= */
 RS.refUrl = d => d.startsWith('pm:') ? 'https://pubmed.ncbi.nlm.nih.gov/' + d.slice(3) + '/' : 'https://doi.org/' + d;
 RS.RF = {
+  ins: ['Rohrich 2020', '10.1097/GOX.0000000000002679', 'Basamaklı transkolumellar kesi kolumellanın en dar yerinden 2-3 mm vestibüle taşınır; infrakartilajinöz kesi lateral krusun kaudal kenarını izler.'],
   boxy: ['Rohrich ve Adams 2001', 'pm:11396487', 'Boxy tip sınıflaması: ayrışma açısı 30 derecenin ya da dom yayı 4 mm\'nin üstünde.'],
   steal: ['Patrocínio 2014', '10.1001/jamafacial.2014.486', 'Lateral krural steal: ortalama 4,2 mm kaydırmayla nazolabial açı 89,5\'ten 109,2 dereceye çıktı; projeksiyon artışı küçük.'],
   mpp: ['Ilhan 2026', '10.1093/asjof/ojag196', 'Steal noktası sefaliğe alındıkça projeksiyon önce en yükseğe çıkar, sonra azalır; rotasyon artmayı sürdürür.'],
