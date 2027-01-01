@@ -11,12 +11,18 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa). Rubin ilerledikçe kemik hump üstünde ayrılır, son vuruşta tek parça çıkar; açık çatının ham kemik kenarları ve ameliyat öncesi dorsum çizgisi görünür
 4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü. Eğri septumda septoplasti: kaudal septumun maksiller krestten ve spinadan ayrılması, alt kenardan şerit çıkarılması, anterior nazal spinaya sütür
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
-6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
+6. Osteotomi: high-low-high, low-to-low, low-to-high, double (lateral + intermediate), intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
 7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit. Dorsum indirildiyse fazla ULC pensetle içe katlanıp spreader flep olarak dikilebilir
 8. Tip: sefalik trim, yeni dom noktası (lateral krural steal), transdomal, hemi-transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri. Isırıkların yeri ve aralığı sonucu değiştirir. Her sütürün yakın planı çevre dokuyu gizler, kıkırdağın sütürsüz hâlini sarı çizgiyle üst üste gösterir; cilt geçici olarak örtülüp sonuç görülebilir
 9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, iyileşme süreci, kaydırmalı önce/sonra, kopyalanabilir ameliyat notu, ameliyat raporu
 
 "Nasıl yapılır" düğmesi sıradaki hareketi model üzerinde gösterir, vakayı değiştirmez.
+
+## İnfraktür
+
+Mobil kemik tek blok kaymaz; parmağın bastığı uç daha çok mediale gelir. Üstten itince üst uç çok, alt uç az kayar: açık çatı kapanır, taban ve valv daha az daralır. Kemik, infraktür aletiyle modelde sürüklenir ya da panelden üstten, ortadan, alttan itilir; üst ve alt ucun kayması ayrı kaydırıcılardadır.
+
+Double osteotomide aynı yan duvara önce intermediate, sonra lateral hat konur. Medial parça ara hattan menteşelenerek çatıyı kapatır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burunda önerilir ([Bracaglia 2004](https://doi.org/10.1016/j.bjps.2003.11.008)). Parmağın yerine göre iki ucun kayma oranı modelin varsayımıdır.
 
 ## Geri alma
 

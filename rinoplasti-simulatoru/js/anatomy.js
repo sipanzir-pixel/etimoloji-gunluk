@@ -40,6 +40,8 @@ RS.field = (p, L, out) => {
   if (L.dors) { const w = exp(-((ax / 7.6) ** 2)) * smooth(-2, 8, y); if (w > .001) { const d = L.dors(y) * w; dy += ND[1] * d; dz += ND[2] * d; } }
   const side = smooth(1, 9.5, ax) * smooth(26, 14, ax);
   if (L.bony) dx -= sg * L.bony[s] * side * smooth(9, 19, y) * smooth(40, 27, y);
+  if (L.btl && L.btl[s]) dx -= sg * L.btl[s] * RS.boneU(y) * side * smooth(9, 19, y) * smooth(40, 27, y);
+  if (L.bmi && L.bmi[s]) dx -= sg * (L.bmi[s][0] + L.bmi[s][1] / 2 * RS.boneU(y)) * smooth(1, 8, ax) * smooth(21, 10, ax) * smooth(13, 21, y) * smooth(40, 30, y);
   if (L.mid) dx += sg * L.mid[s] * smooth(.8, 5, ax) * smooth(18, 9, ax) * smooth(2, 9, y) * smooth(24, 15, y);
   if (L.tip) { const w = smooth(111.5, 127.5, z + max(0, y) * .25) * smooth(23, 5, y) * smooth(17, 7, ax); dx += L.tip[0] * w; dy += L.tip[1] * w; dz += L.tip[2] * w; }
   if (L.bulb) { const w = smooth(.6, 6, ax) * smooth(15, 8, ax) * exp(-(((y - 3) / 7) ** 2)) * smooth(113, 123, z); dx += sg * L.bulb * w; }
@@ -178,7 +180,8 @@ RS.OST = {
   hlh: { ad: 'Lateral: high-low-high', grup: 'lat', pts: [[10.7, 7.5], [12.8, 13.5], [12.2, 21], [9.6, 28], [6.6, 32.5]], not: 'Webster üçgeni korunarak apertura kenarında yüksek başlar, nazomaksiller olukta alçak ilerler, medial kantus hizasında yüksek biter.' },
   ll: { ad: 'Lateral: low-to-low', grup: 'lat', pts: [[11.8, 3.8], [13.2, 11], [13.0, 20], [11.6, 27], [9.8, 32.5]], not: 'Boydan boya alçak seyreder. En çok mobilite ve taban daralması; geniş kemik taban için.' },
   lh: { ad: 'Lateral: low-to-high', grup: 'lat', pts: [[11.8, 3.8], [12.2, 12], [9.6, 21], [6.8, 28], [4.6, 32]], not: 'Alçak başlar, dorsuma doğru yükselerek biter. Küçük açık çatı ve orta derecede genişlik için; çoğu kez yeşil ağaç kırığıyla tamamlanır.' },
-  inter: { ad: 'İntermediate (çift seviye)', grup: 'lat', pts: [[7.4, 16.6], [8.4, 20], [7.8, 26], [6.6, 31.5]], not: 'Lateral hatta paralel ikinci kesi. Aşırı konveks ya da asimetrik yan duvar için, lateral osteotomiden önce yapılır.' },
+  dbl: { ad: 'Double: lateral + intermediate', grup: 'lat', pts: null, not: 'Aynı yan duvara iki paralel hat: önce intermediate, sonra lateral. Yan duvar iki parçaya ayrılır; medial parça ara hattan menteşelenip çatıyı kapatırken taban daha az daralır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burun için.' },
+  inter: { ad: 'İntermediate', grup: 'lat', pts: [[7.4, 16.6], [8.4, 20], [7.8, 26], [6.6, 31.5]], not: 'Lateral hatta paralel ikinci kesi. Aşırı konveks ya da asimetrik yan duvar için, lateral osteotomiden önce yapılır.' },
   mob: { ad: 'Medial oblik', grup: 'med', pts: [[1.4, 22.6], [2.6, 26], [4.6, 29.6], [7.0, 32.8]], not: 'Orta hattan yaklaşık 15-20 derece laterale açılır, lateral hattın üst ucuyla buluşur. Rocker deformitesini önler.' },
   par: { ad: 'Medial paramedian', grup: 'med', pts: [[1.4, 22.6], [1.5, 27], [1.7, 32]], not: 'Septuma paralel düz medial kesi. İnterkantal hattın üstüne çıkarsa kalın frontal kemiğe girer.' },
   trv: { ad: 'Superior transvers (perkütan 2 mm)', grup: 'med', pts: [[8.6, 32.6], [5.4, 33.2], [1.2, 33.4]], not: 'Medial ve lateral hatları interkantal seviyede birleştirir; tam mobilizasyon istenen deviye burunda.' },

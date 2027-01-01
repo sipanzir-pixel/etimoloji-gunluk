@@ -25,7 +25,7 @@ RS.airway = (B, st, D, rep) => {
     const weak = clamp((6.2 - D.llcW[sd]) / 2.6); comp += 2.6 * weak; if (weak > .15) why.push(`lateral krus ${f1(D.llcW[sd])} mm kalmış`);
     if (c.yas > 45) { comp += 1; why.push('yan duvar gevşek'); } if (m < -.3) comp += .5;
     const bat = has('batten', sd), lcs = has('lcs', sd), rim = has('rim', sd); comp *= (bat ? .38 : 1) * (lcs ? .5 : 1) * (rim ? .78 : 1) * (g > .5 && fix ? .85 : 1);
-    const mob = D.bone[sd].some(p => p.mob), mv = mob ? st.mv[sd] : 0; if (mv > 2.2) { a -= (mv - 2.2) * .8; why.push('kemik duvar fazla içeri alınmış'); } if (!rep && st.ost.some(o => o.sd === sd && o.grup === 'lat' && o.p > .9 && o.pts[0][1] < 5)) { a -= 1.4; why.push('osteotomi Webster üçgenini geçmiş'); }
+    const mv = D.low[sd]; /* valvi kemiğin alt ucu daraltır */ if (mv > 2.2) { a -= (mv - 2.2) * .8; why.push('kemik duvar fazla içeri alınmış'); } if (!rep && st.ost.some(o => o.sd === sd && o.grup === 'lat' && o.p > .9 && o.pts[0][1] < 5)) { a -= 1.4; why.push('osteotomi Webster üçgenini geçmiş'); }
     const cs = dv ? dv.c * sg : 0; if (cs > .9) why.push(`kaudal septum ${f1(cs)} mm nostrile taşıyor`); if (drop > 1.5) why.push('düşük tip nostrili daraltıyor');
     out[sd] = { a: clamp(a, 1.5, 24), g, gh, k, coll: coll && k !== 'spr' && k !== 'flp', fix, comp, mv, turb: e < -1 ? .9 : 0, ext: clamp(1 - .115 * max(0, cs) - .05 * drop, .2, 1), bat, lcs, rim, why };
   }); return out;
