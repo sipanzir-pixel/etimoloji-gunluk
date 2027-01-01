@@ -18,6 +18,10 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 
 "Nasıl yapılır" düğmesi sıradaki hareketi model üzerinde gösterir, vakayı değiştirmez.
 
+## Geri alma
+
+"Geri al" ve "Yinele" ameliyatın bütün aşamalarında, kısa görevlerde ve sorularda modelin sol altındadır. Düğme hangi işlemin geri alınacağını yazar. Bir aşamada birden çok işlem yapıldıysa panelin altındaki "Bu aşamayı baştan al" hepsini birden geri alır; sonraki aşamalarda yapılanlar da birlikte gider ve tek "Yinele" hepsini geri getirir. Son 20 işlem sayfa yenilense de geri alınabilir. Sorularda yanıt vermeden önceki seçim, ayar ya da işaret geri alınır.
+
 ## İyileşme süreci
 
 Kapamadan sonra 1. gün, 1. hafta, 1. ay ve 1. yıl görünümleri açılır. Masada sorun gibi görünmeyen eksikler (yeniden bağlanmamış ULC, açık çatı, dar L-strut, zayıf lateral krus, desteksiz tip) ödem çekildikçe belirir.

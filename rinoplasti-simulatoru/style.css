@@ -44,7 +44,16 @@ main{grid-area:m;position:relative;overflow:hidden;background:#0d2422}
 #heal button:hover{background:var(--s2)}
 #heal button[aria-pressed=true]{background:#e6efed;color:#0c2321}
 #heal .sep{width:1px;align-self:stretch;background:var(--ln);margin:4px}
-#heal:not([hidden])~#say{bottom:62px}
+#heal:not([hidden])~#say{bottom:112px}
+#ub{position:absolute;left:10px;bottom:10px;display:flex;gap:4px}
+#ub button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 10px;background:#0f2d2be6;border-color:var(--ln);text-align:left}
+#ub button:hover:not(:disabled){background:var(--s2)}
+#ub button:disabled{opacity:1;color:#7f9a95}
+#ub svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#ub em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
+#ub em:empty{display:none}
+#redo{padding:4px 9px!important}
+#heal:not([hidden])~#ub{bottom:62px}
 #cur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0c2321aa;pointer-events:none}
 #cur.dn{background:#6d45f0a6}
 #mark{position:absolute;left:0;top:0;margin:-34px 0 0 -30px;background:#fff;color:#0c2321;font-weight:600;font-size:15px;padding:2px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
@@ -54,7 +63,6 @@ main{grid-area:m;position:relative;overflow:hidden;background:#0d2422}
 #olc .big{padding:5px 11px 6px}#olc .big b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
 #olc .big span+span{color:var(--mut)}
 #say{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));padding:9px 14px;border-radius:var(--r);background:#071716f2;color:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none;border:1px solid var(--ln)}
-#skinl[hidden]~#say{bottom:10px}
 #say.on{opacity:1}#say.ok{border-color:var(--ok)}#say.warn{border-color:var(--mid)}#say.bad{border-color:var(--bad)}
 #load{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;background:#0c2321;padding:20px;z-index:3}
 #load-t{font:600 22px/1.2 "Barlow Semi Condensed",Barlow,sans-serif}#load-s{color:var(--mut)}
@@ -166,12 +174,13 @@ header{padding:6px 10px}h1{font-size:17px}.acts{gap:4px;overflow-x:auto;scrollba
 #panel{padding:4px 12px 20px;gap:11px}h2{font-size:22px}
 #views{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;scrollbar-width:none;top:6px;left:6px;right:6px}#views button{flex:none}
 #hint{display:none}#tray{padding:3px 6px 4px}#tray button{width:66px;font-size:13px}#tray img,#tray svg{width:34px;height:44px}
-#say{bottom:54px}#skinl[hidden]~#say{bottom:8px}
+#ub{left:6px;bottom:6px}#skinl{right:6px;bottom:6px}#skinl input{width:84px}#say{bottom:56px}
 }
 @media(min-width:901px){.wide{grid-template-columns:0 minmax(0,1fr) 0}.wide #stages,.wide #side{visibility:hidden}.wide footer{grid-column:1/-1}}
-@media(min-width:901px) and (max-width:1260px){#heal{bottom:58px}#heal:not([hidden])~#say{bottom:110px}}
-@media(max-width:900px){#wide{display:none}#heal{left:6px;right:6px;bottom:52px;overflow-x:auto;scrollbar-width:none}#heal button{padding:4px 5px;font-size:13px;flex:1 0 auto}#heal .sep{margin:4px 1px}#heal:not([hidden])~#say{bottom:102px}}
+@media(min-width:901px) and (max-width:1260px){#heal{bottom:58px}#heal:not([hidden])~#ub{bottom:10px}#heal:not([hidden])~#say{bottom:110px}}
+@media(max-width:900px){#wide{display:none}#heal{left:6px;right:6px;bottom:52px;overflow-x:auto;scrollbar-width:none}#heal button{padding:4px 5px;font-size:13px;flex:1 0 auto}#heal .sep{margin:4px 1px}#heal:not([hidden])~#ub{bottom:6px}#heal:not([hidden])~#say{bottom:104px}}
 @media(max-width:900px){#olc div{font-size:13px;padding:2px 6px}#olc .big{padding:3px 8px 5px}#olc .big b{font-size:20px}#olc .big .ad{display:none}}
+@media(max-width:380px){#skinl input{width:60px}#ub em{max-width:calc(100vw - 240px);overflow:hidden;text-overflow:ellipsis}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 /* eğitim: vaka ve soru modülü */
 #stages .menu{background:var(--vio);color:#fff;font-weight:600;margin-bottom:8px}

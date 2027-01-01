@@ -2,6 +2,13 @@
 {
 const { min, max, abs, hypot, PI, acos, round, floor } = Math, { clamp, lerp, smooth, v, interp } = RS;
 const Y0 = 4, DY = .5, NR = 90;
+/* iki durum arasındaki farkın adı: "Geri al" düğmesinde gösterilir */
+RS.opName = (a, b) => { const d = k => JSON.stringify(a[k]) !== JSON.stringify(b[k]), n = k => b[k].length - a[k].length;
+  if (!!a.closed !== !!b.closed) return b.closed ? 'kapama' : 'yeniden açma'; if (a.skin.done !== b.skin.done || JSON.stringify(a.skin.v) !== JSON.stringify(b.skin.v)) return 'insizyon'; if (a.skin.flap !== b.skin.flap) return b.skin.flap > a.skin.flap ? 'flebi kaldırma' : 'flebi indirme';
+  if (d('inf')) return 'infiltrasyon'; if (d('sep')) return 'ULC ayırma'; if (d('plan')) return 'dorsum çizgisi'; if (d('rh') || d('rub')) return a.rh && !b.rh ? 'hump çıkarma' : 'Rubin vuruşu'; if (d('R')) return 'dorsum redüksiyonu'; if (d('muc')) return 'mukoza elevasyonu';
+  if (d('ost')) return n('ost') ? 'osteotomi hattı' : b.ost.some((o, i) => o.p !== a.ost[i].p) ? 'osteotomi' : 'osteotomi hattı'; if (d('mv') || d('brk')) return 'infraktür';
+  if (d('grafts')) { if (n('grafts') > 0) return d('sept') ? 'greft alma' : 'greft kesme'; const m = b.grafts.find((g, i) => JSON.stringify(g) !== JSON.stringify(a.grafts[i])), o = m && a.grafts.find(g => g.id === m.id); return !m || m.gone ? 'greft çıkarma' : m.place && !(o && o.place) ? 'greft yerleştirme' : !m.place && o && o.place ? 'grefti masaya alma' : m.place ? 'greft konumu' : 'greft kesme'; }
+  if (d('sept')) return 'septum kesisi'; if (d('sut')) return n('sut') > 0 ? 'sütür' : n('sut') < 0 ? 'sütür alma' : 'sütür ayarı'; if (d('llc')) return 'sefalik trim'; if (d('ulc')) return 'ULC kesisi'; if (d('dome') || d('pin')) return 'tip konumu'; return 'son işlem'; };
 RS.newState = c => { const B = RS.S.B, sep = B.sept0; return { v: 1, cs: c, stage: 0, skin: { v: null, done: false, flap: 0 }, plan: [0, 0, 0, 0, 0], R: new Array(NR).fill(0), sep: { L: 0, R: 0 }, muc: [[], []], opp: false, sept: [sep.cart], ost: [], brk: { L: false, R: false }, mv: { L: 0, R: 0 }, ulc: { L: [RS.ulcBase(B, 1)], R: [RS.ulcBase(B, -1)] }, llc: { L: [RS.llcBase()], R: [RS.llcBase()] }, grafts: [], sut: [], dome: [0, 0], pin: false, nid: 1, closed: false, rub: 21.5, sharp: 0 }; };
 RS.PLANY = [36, 29.5, 23, 16, 9];
 RS.planR = (st, y) => max(0, RS.curve(-y, RS.PLANY.map(q => -q), st.plan) * smooth(43, 36, y) * smooth(4.5, 9, y));

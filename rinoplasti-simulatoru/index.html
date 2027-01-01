@@ -14,8 +14,6 @@
 <header>
   <h1>Açık rinoplasti simülatörü</h1>
   <div class="acts">
-    <button id="undo" type="button">Geri al</button>
-    <button id="redo" type="button">Yinele</button>
     <button id="wide" type="button" aria-pressed="false">Geniş ekran</button>
     <button id="sound" type="button" aria-pressed="true">Ses</button>
     <button id="qual" type="button">Hızlı görüntü</button>
@@ -30,6 +28,7 @@
   <div id="views" role="toolbar" aria-label="Bakış açıları"></div>
   <label id="skinl" for="skin">Cilt <input id="skin" type="range" min="0" max="100" step="2" value="100" aria-label="Cilt opaklığı"></label>
   <div id="heal" role="group" aria-label="İyileşme dönemi" hidden></div>
+  <div id="ub" role="group" aria-label="Geri alma"><button id="undo" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5 3.5 7.5l4 4M4 7.5h7.5a4.5 4.5 0 0 1 0 9H8"/></svg><span>Geri al<em id="undo-t"></em></span></button><button id="redo" type="button" aria-label="Yinele"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 3.5 4 4-4 4M16 7.5H8.500a4.500 4.500 0 0 0 0 9H12"/></svg></button></div>
   <div id="cur" hidden></div>
   <div id="mark" hidden></div>
   <div id="olc" hidden></div>
@@ -44,7 +43,7 @@
   <ul id="refs"></ul>
   <h3>Kontroller</h3>
   <p>Seçili aletle dokunun üzerinde sürükleyin. Boş alanda sürüklemek kamerayı çevirir; iki parmak, sağ tuş ya da Shift ile kaydırır; tekerlek yaklaştırır. Ne yapacağınızı görmek için paneldeki "Nasıl yapılır" düğmesine basın; aletin hareketi model üzerinde gösterilir.</p>
-  <p>Klavye: 1-9 aşamalar, N nasıl yapılır, P geniş ekran, K önce ve sonra karşılaştırması, boşluk tokmak, Ctrl+Z geri al.</p>
+  <p>Klavye: 1-9 aşamalar, N nasıl yapılır, P geniş ekran, K önce ve sonra karşılaştırması, boşluk tokmak, Ctrl+Z geri al, Ctrl+Y yinele. Geri al düğmesi her modülde modelin sol altındadır; bir aşamayı tümden geri almak için o aşamanın panelindeki "Bu aşamayı baştan al" düğmesini kullanın.</p>
   <h3>Puanlama</h3>
   <p>Kapatılan ameliyat 100 üzerinden puanlanır: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Ameliyat öncesinde bozuk olan ölçüler daha ağır sayılır. Puan bu basitleştirilmiş modelin hedeflerine göredir. Puanlarınızı yalnızca siz görürsünüz; claude.ai içinde hesabınızda, başka yerde bu tarayıcıda saklanır.</p>
   <h3>İyileşme süreci</h3>

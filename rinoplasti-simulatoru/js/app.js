@@ -8,7 +8,7 @@ RS.start = async (T, X, saved) => {
   await load('Yüz ve kıkırdak iskelet kuruluyor');
   const small = matchMedia('(max-width: 900px)').matches; let lite = small, st, D, B, S, M, inst, chain = [], hold = null, dirty = 3;
   const A = RS.app = { ui: { mode: 'op', menu: false, stage: 0, tool: 'cam', section: false, skin: 1, side: 'both', type: 'hlh', tech: 'cont', straight: false, guide: 10, sel: null, tpl: { k: 'spr', L: 24, W: 3.5, x: 0, y: -24, rot: 0 }, before: false, cmp: false, heal: 0, sound: true, need: null, peek: null, steal: 0, domG: true, ms: null }, undo: [], redo: [] }, ui = A.ui;
-  let postSig = '', H = null, demo = null; let caseId = 0, keep = null, quiet = 0; const caseOf = s => s.cp || RS.CASES[s.cs] || RS.CASES[0], keyOf = s => s.cp ? s.cp.id : 'c' + s.cs; try { const j = saved && saved.st ? saved : JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.st && j.st.v === 1) { st = j.st; if (!RS.CASES[st.cs]) st.cs = 0; caseId = st.cs; ui.stage = st.stage; } } catch (e) { }
+  let postSig = '', H = null, demo = null; let caseId = 0, keep = null, quiet = 0; const caseOf = s => s.cp || RS.CASES[s.cs] || RS.CASES[0], keyOf = s => s.cp ? s.cp.id : 'c' + s.cs; try { const j = saved && saved.st ? saved : JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.st && j.st.v === 1) { st = j.st; if (!RS.CASES[st.cs]) st.cs = 0; caseId = st.cs; ui.stage = st.stage; if (Array.isArray(j.undo)) A.undo.push(...j.undo.filter(q => typeof q === 'string')); } } catch (e) { }
 
   /* ================= kurulum ================= */
   B = RS.buildBase(st ? caseOf(st) : RS.CASES[caseId]); await load('Ameliyathane ve ışıklar hazırlanıyor');
@@ -44,7 +44,7 @@ RS.start = async (T, X, saved) => {
     M.sutures(st, D); const ms = JSON.stringify(st.muc); if (ms !== mucSig || o.all) { mucSig = ms; M.mucoPaint(st); }
     const sk = ch('skin') || o.skin; Object.assign(sig, g); sig.R = rk; post(); skin(sk); applyView(); overlay(); if (!o.np) A.panel && A.panel(); save();
   };
-  let saveT; const save = () => { clearTimeout(saveT); if (ui.mode === 'op') saveT = setTimeout(store, 400); }, store = () => { if (ui.mode !== 'op') return; try { localStorage.setItem(KEY, JSON.stringify({ st })); } catch (e) { } };
+  let saveT; const save = () => { clearTimeout(saveT); if (ui.mode === 'op') saveT = setTimeout(store, 400); }, store = () => { if (ui.mode !== 'op') return; for (const n of [20, 0]) try { localStorage.setItem(KEY, JSON.stringify({ st, undo: A.undo.slice(A.undo.length - min(n, A.undo.length)) })); break; } catch (e) { /* yer yetmezse yalnızca son durum */ } };
   /* ---- kısa canlı gösterim: sütür bağlanır, dom yaylanır. Durum zaten son hâlindedir; yalnızca görüntü ara değerlerden geçer ---- */
   let live = null; const calm = () => quiet || ui.mode === 'quiz' && !ui.qlive || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden;
   const play = (ms, f) => { if (calm()) return; live = { t: performance.now(), ms, f }; f(0); dirty = 2; };
@@ -54,11 +54,20 @@ RS.start = async (T, X, saved) => {
   /* kaydırıcı sürüklenirken kıkırdak ve (cilt örtülüyse) cilt birlikte değişir; kayıt bırakınca yapılır */
   let tq = null; A.tune = f => { const go = !tq; tq = f; if (go) requestAnimationFrame(() => { const g = tq; tq = null; if (!g) return; live = null; const q = { ...st, sut: st.sut.map(z => ({ ...z })), dome: st.dome.slice() }; g(q); show(q); sig.llc = sig.graft = null; if (ui.peek !== null) M.skinUpdate(RS.derive(B, { ...q, closed: true, pin: false }).L, ui.peek, true, D.Zn, D.pk); dirty = 2; }); };
   const springAnim = from => { const to = D.dd; play(900, k => { const e = Math.exp(-4.6 * k) * Math.cos(k * 17); show({ ...st, pin: true, dome: [0, 1].map(i => to[i] + (from[i] - to[i]) * e - RS.stealDD(D)[i]) }); }); };
-  A.snap = () => ({ st: keep ? keep.st : st }); A.st = () => st;
-  const push = prev => { if (quiet) return; A.undo.push(prev); if (A.undo.length > 60) A.undo.shift(); A.redo.length = 0; };
+  A.snap = () => ({ st: keep ? keep.st : st, undo: (keep ? keep.undo : A.undo).slice(-20) }); A.st = () => st;
+  const push = prev => { if (quiet) return; A.undo.push(prev); if (A.undo.length > 120) A.undo.shift(); A.redo.length = 0; grp = null; };
   const commit = (f, o) => { const prev = JSON.stringify(st); const r = f(st); if (r === false) return false; push(prev); refresh(o); return true; };
-  const jump = (a, b) => { if (!a.length) return; b.push(JSON.stringify(st)); const n = JSON.parse(a.pop()), sg = ui.stage; st = n; st.stage = sg; if (ui.sel && !st.grafts.some(g => g.id === ui.sel && !g.gone)) ui.sel = null; ui.need = null; refresh({ skin: true }); };
-  A.doUndo = () => jump(A.undo, A.redo); A.doRedo = () => jump(A.redo, A.undo); A.commit = commit; A.refresh = refresh;
+  /* kayıttaki "stage", işlemin yapıldığı aşamadır; geri alıp yinelerken işlemle birlikte taşınır */
+  const sgOf = s => +(/"stage":(\d+)/.exec(s) || [0, 0])[1]; let grp = null;
+  const jump = (a, b, k = 1) => { if (a.length < k) return; let c = JSON.stringify(st); while (k--) { const e = a.pop(); b.push(c.replace(/"stage":\d+/, '"stage":' + sgOf(e))); c = e; } const n = JSON.parse(c), sg = ui.stage; st = n; st.stage = sg; if (ui.sel && !st.grafts.some(g => g.id === ui.sel && !g.gone)) ui.sel = null; ui.need = null; refresh({ skin: true }); };
+  /* geri alınan işleme uygun alet: kesi için bistüri, yarım kalan hump için tokmak */
+  const reTool = () => { if (ui.stage === 1 && !st.skin.done) A.tool('blade15'); else if (ui.stage === 2 && st.rh && ui.tool === 'rasp') A.tool('mallet'); };
+  A.opName = () => { const q = A.undo[A.undo.length - 1]; return q ? RS.opName(JSON.parse(q), st) : ''; };
+  A.doUndo = () => { if (ui.mode === 'quiz') return A.E.undo(); if (anim || !A.undo.length || ui.mode === 'task' && A.E.k?.r) return; const t = A.opName(), g = sgOf(A.undo[A.undo.length - 1]); jump(A.undo, A.redo); reTool(); say(`Geri alındı: ${t}.` + (g !== ui.stage ? ` İşlem ${RS.STAGES[g]} aşamasındaydı.` : '')); };
+  A.doRedo = () => { if (ui.mode === 'quiz' || anim || !A.redo.length || ui.mode === 'task' && A.E.k?.r) return; const n = grp && grp.len === A.redo.length ? grp.n : 1; if (n > 1) grp = null; jump(A.redo, A.undo, n); reTool(); say(n > 1 ? `${n} işlem yinelendi.` : `Yinelendi: ${A.opName()}.`); };
+  /* bu aşamada yapılanlar: n işlem; later: üstüne başka aşamalarda yapılanlar */
+  A.runOf = (s = ui.stage) => { let i = A.undo.length - 1, n = 0, later = 0; while (i >= 0 && sgOf(A.undo[i]) !== s) { i--; later++; } while (i >= 0 && sgOf(A.undo[i]) === s) { i--; n++; } return n ? { n, later } : { n: 0, later: 0 }; };
+  A.resetStage = () => { const q = A.runOf(), N = q.n + q.later; if (anim || !q.n) return; jump(A.undo, A.redo, N); grp = { len: A.redo.length, n: N }; A.stage(ui.stage); say(`${RS.STAGES[ui.stage]} baştan alındı. Yinele düğmesi hepsini geri getirir.`, 'ok'); }; A.commit = commit; A.refresh = refresh;
   let sayT; const say = A.say = (t, k = '') => { if (quiet) return; const e = $('say'); e.textContent = t; e.className = 'on ' + k; clearTimeout(sayT); sayT = setTimeout(() => e.className = '', 3200 + t.length * 55); };
   const bleed = x => { if (quiet) return; RS.uBlood.value = clamp(RS.uBlood.value + x * (st.inf ? .4 : 1), 0, .7); dirty = 2; };
 
