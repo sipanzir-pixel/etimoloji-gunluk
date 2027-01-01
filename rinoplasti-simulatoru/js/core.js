@@ -157,26 +157,33 @@ RS.detailTexture = (T, n = 512) => {
 
 /* ---------- Islak doku malzemesi ---------- */
 RS.uBlood = { value: 0 };
+/* ben konumları (dinlenme koordinatı, w: yarıçap); uSkin: [benekli kızarıklık, çil, kılcal damar] */
+RS.noMole = T => RS.mole0 || (RS.mole0 = Array.from({ length: 5 }, () => new T.Vector4(0, 0, -999, .01)));
 RS.tissue = (T, det, o) => {
   const m = new T.MeshPhysicalMaterial({ color: o.color, roughness: o.rough ?? .45, metalness: 0, clearcoat: o.coat ?? 0, clearcoatRoughness: o.coatR ?? .18, sheen: o.sheen ?? 0, sheenRoughness: .5, sheenColor: new T.Color(o.sheenC || '#fff'), specularIntensity: o.spec ?? .6, side: o.side ?? T.FrontSide, vertexColors: !!o.vc, transparent: !!o.transparent, opacity: o.opacity ?? 1, envMapIntensity: o.env ?? .55 });
   const U = m.userData.u = {
     uDet: { value: det }, uC2: { value: new T.Color(o.c2 || o.color) }, uC2a: { value: o.c2a ?? 0 }, uVes: { value: new T.Color(o.ves || '#a02020') }, uVesA: { value: o.vesA ?? 0 },
     uSc: { value: new T.Vector3(...(o.scale || [.03, .09, .05])) }, uB: { value: new T.Vector3(...(o.bump || [.2, .2, 0])) }, uWrap: { value: new T.Vector3(...(o.wrap || [.3, .12, .08])) },
+    uMole: { value: o.mole || RS.noMole(T) }, uSkin: { value: new T.Vector3(...(o.skin || [0, 0, 0])) },
     uWet: { value: o.wet ?? 0 }, uBlood: RS.uBlood, uBl: { value: o.blood ?? 0 }, uEdge: { value: o.edge ?? 0 }, uGrain: { value: o.grain ?? 0 }
   };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest;varying vec3 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aRest;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest;attribute float aSeb;varying vec3 vR;varying float vSeb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aRest;vSeb=aSeb;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vR;uniform sampler2D uDet;uniform vec3 uC2,uVes,uSc,uB,uWrap;uniform float uC2a,uVesA,uWet,uEdge,uGrain,uBlood,uBl;float bld;
+varying vec3 vR;varying float vSeb;uniform vec4 uMole[5];uniform vec3 uSkin;uniform sampler2D uDet;uniform vec3 uC2,uVes,uSc,uB,uWrap;uniform float uC2a,uVesA,uWet,uEdge,uGrain,uBlood,uBl;float bld;
 vec3 tw;vec4 tri(vec3 p,float s){return texture2D(uDet,p.yz*s)*tw.x+texture2D(uDet,p.zx*s+.37)*tw.y+texture2D(uDet,p.xy*s+.71)*tw.z;}
-float hgt(vec3 p){vec4 a=tri(p,uSc.x),b=tri(p,uSc.y);return a.r*uB.x*6.+b.g*uB.y*1.4+a.b*uB.z*2.;}`)
+float hgt(vec3 p){vec4 a=tri(p,uSc.x),b=tri(p,uSc.y);return a.r*uB.x*6.+b.g*uB.y*1.4*max(0.,1.+vSeb*1.5)+a.b*uB.z*2.;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 vec3 rn=cross(dFdx(vR),dFdy(vR));tw=pow(abs(rn/(length(rn)+1e-9)),vec3(4.));tw/=dot(tw,vec3(1.))+1e-6;
 vec4 dA=tri(vR,uSc.x),dB=tri(vR,uSc.z),dC=tri(vR,uSc.y);
 diffuseColor.rgb=mix(diffuseColor.rgb,uC2,uC2a*smoothstep(.35,.75,dA.r));
 diffuseColor.rgb=mix(diffuseColor.rgb,uVes,uVesA*smoothstep(.2,.8,dB.b)*(.4+.6*dA.r));
-diffuseColor.rgb*=1.-uGrain*(1.-dC.g)-uGrain*.35*(dA.r-.5);
+diffuseColor.rgb*=1.-uGrain*(1.-dC.g)*max(0.,1.+vSeb*1.3)-uGrain*.35*(dA.r-.5);
+if(uSkin.x>0.){diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.86,.82),uSkin.x*(smoothstep(.42,.72,dB.r)*.6+smoothstep(.5,.85,dA.r)*.4));
+float fm=exp(-pow((abs(vR.x)-20.)/24.,2.)-pow((vR.y-9.)/15.,2.))*smoothstep(-16.,-8.,vR.y);if(uSkin.y>0.){vec4 dF=tri(vR,.0135);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.47,.36),uSkin.y*fm*smoothstep(.34,.62,1.-dF.g)*smoothstep(.32,.6,dA.r));}
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.07,.06),uSkin.z*max(0.,vSeb)*.8*smoothstep(.66,1.,dC.b)*smoothstep(.45,.7,dA.r));
+for(int i=0;i<5;i++){float md=distance(vR,uMole[i].xyz)/uMole[i].w;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.032,.018),.82*smoothstep(1.15,.7,md+(dC.r-.5)*.5));}}
 float bk=uBlood*uBl;bld=smoothstep(1.02-bk,1.16-bk*.85,dA.r*.62+dB.r*.3+dC.r*.22);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.008,.012),bld*.86);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(1.+(.5-dA.r)*uWet*1.4),.06,1.);roughnessFactor=mix(roughnessFactor,.12,bld*.8);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

@@ -31,6 +31,22 @@ main{grid-area:m;position:relative;overflow:hidden;background:#0d2422}
 #views button[aria-pressed=true]{background:#e6efed;color:#0c2321}
 #skinl{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:8px;background:#0f2d2bd9;border:1px solid var(--ln);border-radius:var(--r);padding:2px 12px;font-size:14px}
 #skinl input{width:110px}
+#cmp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cmpx{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+#cmpx::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff}
+#cmpx i{position:absolute;left:4px;top:23%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff}
+#cmpx i::before,#cmpx i::after{content:"";position:absolute;top:12px;width:9px;height:9px;border:solid #0c2321;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);left:7px}
+#cmpx i::after{left:auto;right:7px;transform:rotate(225deg)}
+#cmpx span{position:absolute;top:calc(23% + 24px);padding:2px 8px;border-radius:5px;background:#0f2d2be6;font-size:13px;font-weight:600;right:calc(50% + 6px)}
+#cmpx span:last-child{right:auto;left:calc(50% + 6px)}
+#heal{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:2px;padding:3px;background:#0f2d2be6;border:1px solid var(--ln);border-radius:8px}
+#heal button{min-height:36px;padding:4px 10px;font-size:14px;background:none;white-space:nowrap}
+#heal button:hover{background:var(--s2)}
+#heal button[aria-pressed=true]{background:#e6efed;color:#0c2321}
+#heal .sep{width:1px;align-self:stretch;background:var(--ln);margin:4px}
+#heal:not([hidden])~#say{bottom:62px}
+#cur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0c2321aa;pointer-events:none}
+#cur.dn{background:#6d45f0a6}
 #mark{position:absolute;left:0;top:0;margin:-34px 0 0 -30px;background:#fff;color:#0c2321;font-weight:600;font-size:15px;padding:2px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
 #say{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));padding:9px 14px;border-radius:var(--r);background:#071716f2;color:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none;border:1px solid var(--ln)}
 #skinl[hidden]~#say{bottom:10px}
@@ -111,6 +127,9 @@ td.m{color:var(--mut)}td.now{font-weight:600;color:#fff}
 .lg .new::before{border-top:4px solid #7a4dff;outline:1px solid #fff}
 .lg .rm::before{height:12px;border:0;background:#7a4dff66}
 .lg .pre::before{border-top:2px dashed #ffd9a0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ph button{flex:none;min-height:38px;padding:6px 12px;font-size:14px}
+textarea{width:100%;resize:vertical;background:var(--bg);color:#dbe7e4;border:1px solid var(--ln);border-radius:var(--r);padding:10px;font:14px/1.45 Barlow,system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--vl);font-size:15px}
 footer{grid-area:f;border-top:1px solid var(--ln);background:#103b38}
 #hint{padding:7px 14px 0;font-size:14px;color:var(--mut)}#hint b{color:#fff;font-weight:600;margin-right:4px}
@@ -140,6 +159,9 @@ header{padding:6px 10px}h1{font-size:17px}.acts{gap:4px;overflow-x:auto;scrollba
 #hint{display:none}#tray{padding:3px 6px 4px}#tray button{width:66px;font-size:13px}#tray img,#tray svg{width:34px;height:44px}
 #say{bottom:54px}#skinl[hidden]~#say{bottom:8px}
 }
+@media(min-width:901px){.wide{grid-template-columns:0 minmax(0,1fr) 0}.wide #stages,.wide #side{visibility:hidden}.wide footer{grid-column:1/-1}}
+@media(min-width:901px) and (max-width:1260px){#heal{bottom:58px}#heal:not([hidden])~#say{bottom:110px}}
+@media(max-width:900px){#wide{display:none}#heal{left:6px;right:6px;bottom:52px;overflow-x:auto;scrollbar-width:none}#heal button{padding:4px 5px;font-size:13px;flex:1 0 auto}#heal .sep{margin:4px 1px}#heal:not([hidden])~#say{bottom:102px}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 /* eğitim: vaka ve soru modülü */
 #stages .menu{background:var(--vio);color:#fff;font-weight:600;margin-bottom:8px}

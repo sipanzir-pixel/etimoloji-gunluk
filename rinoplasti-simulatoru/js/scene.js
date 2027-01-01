@@ -50,7 +50,7 @@ RS.makeScene = (T, X, canvas, B, lite) => {
   const BD = { x: -505, y: -232, z: 71, w: 110, h: 84 };
   { const cv = document.createElement('canvas'); cv.width = 1100; cv.height = 840; const c = cv.getContext('2d'); c.fillStyle = '#1c4a55'; c.fillRect(0, 0, 1100, 840); for (let i = 0; i <= 110; i++) { c.strokeStyle = i % 10 ? 'rgba(190,225,228,.10)' : 'rgba(190,225,228,.38)'; c.lineWidth = i % 10 ? 1 : 2; c.beginPath(); c.moveTo(i * 10, 0); c.lineTo(i * 10, 840); c.stroke(); if (i <= 84) { c.beginPath(); c.moveTo(0, i * 10); c.lineTo(1100, i * 10); c.stroke(); } } c.fillStyle = 'rgba(215,238,240,.85)'; c.font = '600 20px sans-serif'; for (let i = 1; i < 11; i++) c.fillText(i * 10, i * 100 + 4, 834);
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const m = std('#fff', .5); m.map = tx; const sd = std('#235560', .5); const k = new T.Mesh(new T.BoxGeometry(BD.w, BD.h, 7), [sd, sd, sd, sd, m, sd]); k.position.set(BD.x, BD.y, BD.z - 3.5); k.receiveShadow = true; s.add(k); }
-  const tray = [];
+  const room = s.children.filter(o => !o.isLight), tray = [];
   const layInstruments = (inst, order) => {
     const it = order.map(id => { const g = inst[id].g.clone(), bb = new T.Box3().setFromObject(inst[id].g); return { id, g, bb, w: bb.max.x - bb.min.x }; }), tot = it.reduce((a, b) => a + b.w, 0), gap = (444 - tot) / (it.length - 1); let x = TR.x - 222;
     for (const { id, g, bb, w } of it) { const h = new T.Group(); h.add(g); g.position.set(-(bb.min.x + bb.max.x) / 2, -bb.max.y, -bb.min.z); h.position.set(x + w / 2, TR.y + 152, TR.z + 7); h.rotation.z = (tray.length % 3 - 1) * .015; h.traverse(o => { o.userData.tool = id; if (o.isMesh) o.castShadow = true; }); x += w + gap; s.add(h); tray.push(h); } };
@@ -68,6 +68,6 @@ RS.makeScene = (T, X, canvas, B, lite) => {
   const size = (w, h, pr) => { r.setPixelRatio(pr); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } };
   const render = () => comp ? comp.render() : r.render(s, cam);
   place();
-  return { get ao() { return ao; }, green, head, r, s, cam, rig, go, step, place, size, render, det, key, TR, BD, tray, layInstruments, coarse, setLite: on => { if (on) comp = null; else { lite = false; build(); } }, get lite() { return !comp; } };
+  return { get ao() { return ao; }, room: () => [...room, ...tray], green, head, r, s, cam, rig, go, step, place, size, render, det, key, TR, BD, tray, layInstruments, coarse, setLite: on => { if (on) comp = null; else { lite = false; build(); } }, get lite() { return !comp; } };
 };
 }

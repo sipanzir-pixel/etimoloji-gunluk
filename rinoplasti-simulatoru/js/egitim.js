@@ -55,7 +55,14 @@ RS.RF = {
   samibut: ['Samibut 2021', '10.1007/s00266-020-02116-z', '10 mm L-strut bırakılınca septumdan ortalama 385 mm² kıkırdak alınabiliyor (Tay kadavraları).'],
   papel: ['Kim ve Papel 2016', '10.1055/s-0035-1570127', 'Orta çatı sorunları için risk etkenleri ve spreader greft.'],
   acg: ['Rohrich 2002', '10.1097/00006534-200206000-00050', 'Alar kontur (rim) greft, alar rim deformitelerinin önlenmesi ve düzeltilmesi.'],
-  gunter: ['Gunter 1997', '10.1097/00006534-199704000-00001', 'Lateral krus strut greftin tekniği ve endikasyonları.']
+  gunter: ['Gunter 1997', '10.1097/00006534-199704000-00001', 'Lateral krus strut greftin tekniği ve endikasyonları.'],
+  bell: ['Bellamy 2023', '10.1097/PRS.0000000000010147', '1. yılda projeksiyon kaybı strutla %4,7, SEG ile %0,2; rotasyon kaybı 4,9 ve 1,3 derece.'],
+  mook: ['Mookerjee 2024', '10.1007/s00266-023-03467-z', 'SEG ile tip 6. haftadan sonra 2 yıl ve ötesinde korunuyor; ilk haftalardaki azalma olasılıkla ödemin çekilmesi.'],
+  piezo: ['Tsikopoulos 2020', '10.1159/000506707', 'Piezo ile lateral osteotomide kapak ödemi, ekimoz ve ağrı osteotoma göre daha az.'],
+  bant: ['Ozucer 2016', '10.1001/jamafacial.2015.1944', 'Ödem aylarca sürer; 4 haftalık bantlama kalın ciltte ödemi azaltıyor.'],
+  cilt: ['Dey 2021', '10.1177/0003489420937720', 'Yağlı cilt, telenjiektazi ve erkek cinsiyet kalın, çil ve seçilen tip kıkırdakları ince örtüyle ilişkili.'],
+  glass: ['Glass 2019', '10.1093/asj/sjy301', 'L-strut yetmezliği: eyer burun, deviasyon, tip desteği kaybı.'],
+  adre: ['McKee 2013', '10.1097/PRS.0b013e3182818ced', 'Adrenalinli enjeksiyondan sonra ciltte en düşük kanlanma ortalama 25,9. dakikada.']
 };
 const RX = { ...RS.RF, erol: ['Erol 2022', '10.1055/s-0042-1749169'], comp: ['Rohrich 2004', '10.1097/01.prs.0000135861.45986.cf'], roos: ['Roostaeian 2014', '10.1097/01.prs.0000438453.29980.36'], amador: ['Amador 2025', '10.1097/SAP.0000000000004489'], ozgenc: ['Ozgenc 2026', '10.1055/a-2689-1496'], gruber: ['Gruber 2002', '10.1097/01.PRS.0000033873.20163.61'], gruber10: ['Gruber 2010', '10.1016/j.cps.2009.12.010'], shield: ['Rohrich 2012', '10.1097/PRS.0b013e318267d6ae'], ost: ['Osteotomi derlemesi 2020', '10.5999/aps.2020.01921'], lock: ['Locketz 2020', '10.1055/s-0040-1701478'], cit: ['Citardi 2000', '10.1001/archotol.126.8.979'], poch: ['de Pochat 2012', '10.1007/s00266-011-9824-7'] };
 

@@ -7,14 +7,24 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 ## Aşamalar
 
 1. Analiz: vaka özeti, hedefler, yüz ölçümleri
-2. İnsizyon ve flep: ters V transkolumellar ve marjinal insizyon, supraperikondriyal elevasyon
+2. İnsizyon ve flep: isteğe bağlı adrenalinli infiltrasyon, ters V transkolumellar ve marjinal insizyon, supraperikondriyal elevasyon
 3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa)
 4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
 6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
 7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit
 8. Tip: sefalik trim, transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri
-9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, önce/sonra, ölçümler, ameliyat raporu
+9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, iyileşme süreci, kaydırmalı önce/sonra, kopyalanabilir ameliyat notu, ameliyat raporu
+
+"Nasıl yapılır" düğmesi sıradaki hareketi model üzerinde gösterir, vakayı değiştirmez.
+
+## İyileşme süreci
+
+Kapamadan sonra 1. gün, 1. hafta, 1. ay ve 1. yıl görünümleri açılır. Masada sorun gibi görünmeyen eksikler (yeniden bağlanmamış ULC, açık çatı, dar L-strut, zayıf lateral krus, desteksiz tip) ödem çekildikçe belirir.
+
+- 1. yıldaki tip kaybı: kolumellar strut ile %4,7 projeksiyon ve 4,9°, SEG ile %0,2 ve 1,3° ([Bellamy 2023](https://doi.org/10.1097/PRS.0000000000010147))
+- Piezo ile daha az kapak ödemi ve ekimoz ([Tsikopoulos 2020](https://doi.org/10.1159/000506707))
+- Ödemin ve morarmanın miktarı, cilt kalınlığının çarpanları ve desteksiz tipteki kayıp modelin varsayımıdır.
 
 ## Vakalar ve sorular
 
@@ -40,6 +50,8 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/scene.js`: ameliyathane, ışık, kamera
 - `js/model.js`: durumdan 3B modele
 - `js/logic.js`: destek, mobilite, ölçüm ve denetim kuralları
+- `js/iyilesme.js`: iyileşme süreci, geç sonuç, ameliyat notu
+- `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
 - `js/app.js`: alet davranışları, geri alma, kayıt
 - `js/ui.js`: paneller ve kaynak listesi

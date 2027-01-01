@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Açık rinoplasti simülatörü</title>
-<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler ve model üzerinde yanıtlanan tip, greft, dorsum ve osteotomi soruları vardır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
+<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Kapamadan sonra iyileşme süreci 1. günden 1. yıla kadar izlenir, önce ve sonra karşılaştırılır, ameliyat notu kopyalanır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler ve model üzerinde yanıtlanan tip, greft, dorsum ve osteotomi soruları vardır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
@@ -16,6 +16,7 @@
   <div class="acts">
     <button id="undo" type="button">Geri al</button>
     <button id="redo" type="button">Yinele</button>
+    <button id="wide" type="button" aria-pressed="false">Geniş ekran</button>
     <button id="sound" type="button" aria-pressed="true">Ses</button>
     <button id="qual" type="button">Hızlı görüntü</button>
     <button id="info" type="button">Kaynaklar</button>
@@ -24,8 +25,12 @@
 <nav id="stages" aria-label="Ameliyat aşamaları"></nav>
 <main>
   <canvas id="cv" aria-label="Ameliyat sahası, üç boyutlu model"></canvas>
+  <canvas id="cmp" hidden aria-hidden="true"></canvas>
+  <div id="cmpx" hidden tabindex="0" role="slider" aria-label="Önce ve sonra sınırı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>Önce</span><i></i><span>Sonra</span></div>
   <div id="views" role="toolbar" aria-label="Bakış açıları"></div>
   <label id="skinl" for="skin">Cilt <input id="skin" type="range" min="0" max="100" step="2" value="100" aria-label="Cilt opaklığı"></label>
+  <div id="heal" role="group" aria-label="İyileşme dönemi" hidden></div>
+  <div id="cur" hidden></div>
   <div id="mark" hidden></div>
   <div id="say" role="status" aria-live="polite"></div>
   <div id="load"><p id="load-t">Kütüphaneler indiriliyor</p><p id="load-s">İlk açılış birkaç saniye sürer.</p></div>
@@ -37,9 +42,12 @@
   <p>Simülasyon, PubMed kaynaklarında açık rinoplastide en sık tarif edilen akışı izler: komponent dorsal redüksiyon, L-strut korunarak septal greft, lateral ve medial osteotomi, spreader ile orta çatı, septal extension greft üzerinde tip sütürleri.</p>
   <ul id="refs"></ul>
   <h3>Kontroller</h3>
-  <p>Seçili aletle dokunun üzerinde sürükleyin. Boş alanda sürüklemek kamerayı çevirir; iki parmak, sağ tuş ya da Shift ile kaydırır; tekerlek yaklaştırır. Ctrl+Z geri alır, boşluk tuşu tokmak vurur.</p>
+  <p>Seçili aletle dokunun üzerinde sürükleyin. Boş alanda sürüklemek kamerayı çevirir; iki parmak, sağ tuş ya da Shift ile kaydırır; tekerlek yaklaştırır. Ne yapacağınızı görmek için paneldeki "Nasıl yapılır" düğmesine basın; aletin hareketi model üzerinde gösterilir.</p>
+  <p>Klavye: 1-9 aşamalar, N nasıl yapılır, P geniş ekran, K önce ve sonra karşılaştırması, boşluk tokmak, Ctrl+Z geri al.</p>
   <h3>Puanlama</h3>
   <p>Kapatılan ameliyat 100 üzerinden puanlanır: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Ameliyat öncesinde bozuk olan ölçüler daha ağır sayılır. Puan bu basitleştirilmiş modelin hedeflerine göredir. Puanlarınızı yalnızca siz görürsünüz; claude.ai içinde hesabınızda, başka yerde bu tarayıcıda saklanır.</p>
+  <h3>İyileşme süreci</h3>
+  <p>Kapamadan sonra 1. gün, 1. hafta, 1. ay ve 1. yıl görünümleri açılır. Geç dönemde tip kaybı yayınlanmış ortalamalara göre hesaplanır; ödemin miktarı ve desteksiz tipteki kayıp modelin varsayımıdır. Gerçek iyileşme kişiden kişiye değişir.</p>
   <h3>Model hakkında</h3>
   <p>Ölçüler yayınlanmış ortalama anatomik değerlere göre kurulmuştur; yumuşak doku davranışı basitleştirilmiştir. Eğitim ve prova içindir, klinik karar aracı değildir. Yüz ağı: ICT-FaceKit, © 2020 USC Institute for Creative Technologies, MIT lisansı; gerçek bir kişiye ait değildir.</p>
   <button id="dlg-x" type="button" class="pri">Kapat</button>
@@ -52,6 +60,8 @@
 <script src="js/scene.js"></script>
 <script src="js/model.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/iyilesme.js"></script>
+<script src="js/rehber.js"></script>
 <script src="js/egitim.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui.js"></script>
