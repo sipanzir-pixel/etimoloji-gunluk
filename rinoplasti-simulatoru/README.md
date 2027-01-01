@@ -13,7 +13,7 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
 6. Osteotomi: high-low-high, low-to-low, low-to-high, intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
 7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit. Dorsum indirildiyse fazla ULC pensetle içe katlanıp spreader flep olarak dikilebilir
-8. Tip: sefalik trim, yeni dom noktası (lateral krural steal), transdomal, hemi-transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri. Isırıkların yeri ve aralığı sonucu değiştirir; cilt geçici olarak örtülüp sonuç görülebilir
+8. Tip: sefalik trim, yeni dom noktası (lateral krural steal), transdomal, hemi-transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri. Isırıkların yeri ve aralığı sonucu değiştirir. Her sütürün yakın planı çevre dokuyu gizler, kıkırdağın sütürsüz hâlini sarı çizgiyle üst üste gösterir; cilt geçici olarak örtülüp sonuç görülebilir
 9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, iyileşme süreci, kaydırmalı önce/sonra, kopyalanabilir ameliyat notu, ameliyat raporu
 
 "Nasıl yapılır" düğmesi sıradaki hareketi model üzerinde gösterir, vakayı değiştirmez.
@@ -71,6 +71,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
+- `js/sutur.js`: tip sütürlerinin yakın planı, sütürsüz ve sütürlü hâl
 - `js/sinav.js`: sınav modu, plan formu ve plan puanı
 - `js/app.js`: alet davranışları, geri alma, kayıt
 - `js/ui.js`: paneller ve kaynak listesi
