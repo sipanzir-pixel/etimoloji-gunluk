@@ -9,12 +9,12 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 1. Analiz: vaka özeti, hedefler, yüz ölçümleri. Tabloda seçilen ölçüm (nazofrontal ve nazolabial açı, projeksiyon / boy, hump, kemik taban) model üzerinde çizilir
 2. İnsizyon ve flep: isteğe bağlı adrenalinli infiltrasyon, ters V transkolumellar kesi, 2-3 mm vestibüle dönüş ve medial krus kenarından alar kanada yay çizen marjinal insizyon, supraperikondriyal elevasyon
 3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa). Rubin ilerledikçe kemik hump üstünde ayrılır, son vuruşta tek parça çıkar; açık çatının ham kemik kenarları ve ameliyat öncesi dorsum çizgisi görünür
-4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü. Eğri septumda septoplasti: kaudal septumun maksiller krestten ve spinadan ayrılması, alt kenardan şerit çıkarılması, anterior nazal spinaya sütür
+4. Septum grefti: ayrılmış ULC'lerin arasından, yukarıdan bakışla iki yanda mukoperikondriyum elevasyonu (sert harekette mukoza yırtılır, portegüyle dikilir), serbest kesi, L-strut ölçümü. Eğri septumda septoplasti: kaudal septumun maksiller krestten ve spinadan ayrılması, alt kenardan şerit çıkarılması, anterior nazal spinaya sütür
 5. Greft masası: serbest kesim ya da şablon (spreader, SEG, strut, shield, cap, rim, lateral krus strut, batten)
 6. Osteotomi: high-low-high, low-to-low, low-to-high, double (lateral + intermediate), intermediate, medial oblik, paramedian, superior transvers, serbest çizim; 4 mm sürekli, 2 mm perforan ya da piezo
 7. Greft yerleştirme: yatak seçimi, sürükleme, sütürle tespit. Dorsum indirildiyse fazla ULC pensetle içe katlanıp spreader flep olarak dikilebilir
 8. Tip: sefalik trim, yeni dom noktası (lateral krural steal), transdomal, hemi-transdomal, interdomal, lateral krural, medial krural, kolumella-septal ve dom-SEG sütürleri. Isırıkların yeri ve aralığı sonucu değiştirir. Her sütürün yakın planı çevre dokuyu gizler, kıkırdağın sütürsüz hâlini sarı çizgiyle üst üste gösterir; cilt geçici olarak örtülüp sonuç görülebilir
-9. Kapama ve sonuç: 100 üzerinden puan, puan kaybettiren noktalar, iyileşme süreci, kaydırmalı önce/sonra, kopyalanabilir ameliyat notu, ameliyat raporu
+9. Kapama ve sonuç: tampon sayımı, septal ölü boşluğun kapatılması, 100 üzerinden puan, puan kaybettiren noktalar, iyileşme süreci, kaydırmalı önce/sonra, kopyalanabilir ameliyat notu, ameliyat raporu
 
 "Nasıl yapılır" düğmesi sıradaki hareketi model üzerinde gösterir, vakayı değiştirmez.
 
@@ -23,6 +23,27 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 Mobil kemik tek blok kaymaz; parmağın bastığı uç daha çok mediale gelir. Üstten itince üst uç çok, alt uç az kayar: açık çatı kapanır, taban ve valv daha az daralır. Kemik, infraktür aletiyle modelde sürüklenir ya da panelden üstten, ortadan, alttan itilir; üst ve alt ucun kayması ayrı kaydırıcılardadır.
 
 Double osteotomide aynı yan duvara önce intermediate, sonra lateral hat konur. Medial parça ara hattan menteşelenerek çatıyı kapatır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burunda önerilir ([Bracaglia 2004](https://doi.org/10.1016/j.bjps.2003.11.008)). Parmağın yerine göre iki ucun kayma oranı modelin varsayımıdır.
+
+## Mukoza elevasyonu
+
+"Yukarıdan" bakışı ayrılmış ULC'lerin arasından septuma bakar; ULC hook ile yana çekilir, mukoza kalktıkça tünel açılır. Cottle ya da Freer ucu imleci biraz geriden izler. İmleç ile uç arasındaki fark dokudaki gerginliktir ve ucun yanındaki göstergede yazar; sınırı aşınca mukoza yırtılır. Sınır maksiller krestte, kemik-kıkırdak birleşiminde ve eğri yüzde düşer, septal infiltrasyonla yükselir. İki yan ayrı kaldırılır; kıkırdak, iki yaprak da kalkmadan kesilmez. ULC ayrılmadıysa kaudal yoldan, yandan kesitte çalışılır. Yırtığın "Göster" düğmesi kamerayı yırtığın açıkta kaldığı yöne çevirir; böyle bir yön yoksa yeri kesikli halkayla işaretlenir.
+
+- Yırtık sıklığı ve boyu: basit deviasyonda 2-5 mm, karmaşık deviasyonda 6-8 mm ([Rüzgar ve Tabaru 2025](https://doi.org/10.1177/00368504251411215), 133 hastanın 63'ünde yırtık)
+- Onarılmamış karşılıklı yırtıklar septal perforasyonun ana nedenidir ([Eren 2022](https://doi.org/10.1007/s00405-021-06887-2)); puanda ve 1. yıl görünümünde buna göre yer alır
+- İnfiltrasyonun koruyucu etkisi tavşan çalışmasına dayanır ([Çınar 2021](https://doi.org/10.14639/0392-100X-N0920))
+- Kuvvet sınırları, aletlerin hızı ve dikiş sayısı (3 mm'ye bir) modelin varsayımıdır
+
+## Burun içi tampon
+
+Tampon pensetle burun deliğinden itilir, ipinden çekilerek çıkarılır; kesit görünümünde kavitedeki yeri görülür.
+
+| Ne zaman konur | Ne zaman çıkar | Çıkarılmazsa |
+| --- | --- | --- |
+| İnsizyondan önce: vazokonstriktörlü pamuk | İnsizyona başlarken | Marjinal kesi başlamaz |
+| Septum grefti alınınca: geçici hemostaz | Osteotomiden önce | Kemik mediale gelmez |
+| İnfraktürden sonra: dıştan basıyla birlikte | Greft yerleştirmeden önce | Kapama durur, sayım eksik |
+
+Ameliyat sonunda septal ölü boşluk için transseptal sütür, silikon splint, rutin tampon ya da hiçbiri seçilir. Rutin tampon önerilmez ([Ishii 2017](https://doi.org/10.1177/0194599816683153), [Titirungruang 2021](https://doi.org/10.4193/Rhin21.057)); transseptal sütürle ağrı daha az, komplikasyon benzerdir ([Quinn 2013](https://doi.org/10.1002/lary.23848)). Topikal ve infiltre adrenalinin kanamaya etkisi benzerdir ([Günel 2016](https://doi.org/10.1007/s12070-014-0757-8)). Ara tamponların zamanı ve süresi için karşılaştırmalı çalışma bulunamadı; genel uygulamaya göre kurulmuştur.
 
 ## Septum sırtı
 
@@ -100,6 +121,8 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
+- `js/mukoza.js`: yukarıdan bakış, mukoza elevasyonu, yırtık ve onarımı
+- `js/tampon.js`: burun içi tampon takvimi, koyma ve çıkarma, sayım, ölü boşluk
 - `js/septum.js`: septum sırtının bistüri ve makasla düzeltilmesi, yan duvarla karşılaştırma
 - `js/kalem.js`: kalemle çizilen tek dikiş, giriş ve çıkış delikleri, iğnenin geçişi
 - `js/asama.js`: aşamada kalan işler, aşama tamamlanma bildirimi ve sonraki aşamaya geçiş

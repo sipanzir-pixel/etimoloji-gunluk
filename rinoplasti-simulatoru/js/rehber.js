@@ -23,7 +23,7 @@ RS.demo = (A, K) => {
   }
   if (i === 3) {
     if (!open) return need; const mid = (z, y) => [1.7, y, z];
-    if (K.exposure() < .6) return { id: 'cottle', v: 'sagittal', t: 'Mukozayı kıkırdak üzerinden geniş, üst üste binen hareketlerle sıyırın.', P: [[114, -1], [98, -1], [112, 4], [96, 6], [111, 10], [96, 13], [108, 17], [97, 20]].map(q => mid(...q)) };
+    if (K.exposure() < .6) { if (A.mz.why()) return { t: A.mz.why() + ' Paneldeki düğmeyi kullanın.' }; const s = K.exposure(0) < .6 ? 0 : 1; if (!ui.mz || ui.mz.s !== s) A.go('ust', 0, s ? 'R' : 'L'); return A.mz.demo(); }
     const free = st.sept.filter(r => !A.strutPiece(r)).sort((a, b) => R.area(b) - R.area(a))[0];
     if (free) { const o = R.obb(free).c; return { id: 'forceps', v: 'sagittal', taps: 1, t: 'Serbest kıkırdağa bir kez dokunun; greft masasına gider.', P: [mid(...o), mid(...o)] }; }
     if (B.dev) { const on = (z, y, a = 1.3) => [a + max(0, RS.devAt(D.dv, z, y)), y, z];

@@ -30,6 +30,15 @@ RS.heal = (B, st, D, k) => {
   if (k === 1) { add(1, 'Atel ve bant', 'Dorsum üzerinde termoplastik atel, altında bant.'); add(1, 'Göz çevresi', !os ? 'Osteotomi yok; ödem ve morarma az.' : pz ? 'Ödem ve morarma var; piezo ile osteotoma göre daha az.' : 'Osteotomi tarafında kapak ödemi ve taze morarma.'); }
   if (k === 2) { add(1, 'Atel ve sütürler', 'Atel ve kolumella sütürleri alındı; kolumella skarı pembe.'); add(1, 'Morarma', os ? 'Sararıp soluyor.' : 'Belirgin morarma yok.'); add(1, 'Ödem', 'Burun olduğundan geniş, tip yuvarlak görünür. Sonuç henüz değerlendirilmez.'); }
   if (k === 3) { add(1, 'Ödem', sk === 2 ? 'Kalın ciltte supratip ve tip hâlâ dolgun. Bantlama kalın ciltte ödemi azaltır.' : 'Dorsum oturdu, tip ve supratipte ödem sürüyor.'); }
+  /* septum: karşılıklı yırtık ve ölü boşluk */
+  const yp = RS.tearPair(st), e = (st.pk || {}).e, cut = any, f0 = yp && f1(min(yp[0].d, yp[1].d));
+  if (k === 1 && e === 't') add(.5, 'Burun tamponu', 'Ağızdan soluma, baş ağrısı ve uyku bozukluğu. Tampon bugün ya da yarın çekilir.');
+  if (k === 1 && e === 's') add(1, 'Silikon splint', 'Yerinde; septum yaprakları bastırılmış. Bir hafta sonra alınacak.');
+  if (k === 1 && cut && e === 'q') add(1, 'Septum', 'Transseptal sütür tutuyor; burun tamponsuz, hasta burnundan soluyor.');
+  if (k === 1 && cut && (!e || e === 'n')) add(.5, 'Septum', 'Ölü boşluk kapatılmadı. Artan tıkanıklık ve ağrıda septal hematom aranır; bulunursa boşaltılır.');
+  if (k === 2 && e === 's') add(1, 'Silikon splint', 'Alındı; mukoza bütün.');
+  if (k === 2 && yp) add(0, 'Septum mukozası', 'Karşılıklı iki yırtık açık; kenarlarda kabuk ve kuruluk var.');
+  if (k >= 3 && yp) add(0, 'Septal perforasyon', `Karşılıklı yırtıklar iyileşmedi; yaklaşık ${f0} mm açıklık kaldı. Kabuklanma, kanama ve ıslık sesi yapabilir.`);
   if (k >= 3) {
     const mm = pr * m0.proj; add(D.segOK ? 1 : D.hold >= .5 ? .5 : 0, 'Tip', k === 3 ? D.segOK ? 'SEG ile konum korunuyor.' : 'Destek zayıf; tip düşmeye başladı.' : `${hn[0].toLocaleUpperCase('tr') + hn.slice(1)}: ${mm < .1 ? 'projeksiyon korunuyor, yaklaşık' : `yaklaşık ${f1(mm)} mm projeksiyon ve`} ${f1(dg)}° rotasyon kaybı.` + (D.hold < .5 ? ' Desteksiz tip için değer modelin varsayımıdır.' : ''));
     if (coll[0] || coll[1]) add(0, 'Orta çatı', 'Ödem çekilince inverted-V belirdi: ULC yeniden bağlanmamıştı.');
@@ -50,6 +59,7 @@ RS.heal = (B, st, D, k) => {
 /* ================= ameliyat notu ================= */
 RS.note = (B, st, D, pre, dims) => {
   const c = B.cs, low = s => s[0].toLocaleLowerCase('tr') + s.slice(1), P = [], m = RS.metrics(B, D.L), sup = D.sup, has = k => st.sut.some(q => q.k === k), sid = f => { const s = SD.filter(f); return s.length === 2 ? 'iki taraflı' : s.length ? CAP[s[0]].toLowerCase() : ''; };
+  if (RS.packDone(st, 'v')) P.push('Her iki nazal kaviteye vazokonstriktörlü pamuk kondu, insizyondan önce çıkarıldı.');
   if (st.inf) P.push('Adrenalinli lokal anestezik infiltre edildi.');
   P.push('Transkolumellar ters V ve iki taraflı marjinal insizyonla açık yaklaşım. Flep supraperikondriyal ve subperiostal planda kaldırıldı.');
   if (st.sep.L || st.sep.R) P.push(`Üst lateral kıkırdaklar septumdan ayrıldı (${sid(s => st.sep[s])}).`);
@@ -57,14 +67,18 @@ RS.note = (B, st, D, pre, dims) => {
   if (st.Rs) { const q = RS.sepAn(B, st, D); if (q.ex > .1) P.push(`Septum sırtı yan duvar düzeyine getirildi, en çok ${f1(q.ex)} mm ek azaltma.`); }
   if ((st.rel || 0) >= .6) P.push(`Kaudal septum maksiller krest ve anterior nazal spinadan ayrıldı${D.trim > 1.2 ? `; alt kenardan ${f1(D.trim)} mm şerit çıkarıldı` : ''}${D.ans ? '; spinaya sütürle orta hatta sabitlendi' : ''}.`);
   const A = st.sept.reduce((s, r) => s + RS.R.area(r), 0), A0 = RS.R.area(B.sept0.cart); if (A < A0 - 40) P.push(`Mukoperikondriyum eleve edilerek septal kıkırdak alındı (yaklaşık ${round((A0 - A) / 10) * 10} mm², dorsal redüksiyon dahil). Kalan L-strut: dorsal ${D.strut.dorsal.w >= 20 ? '20 mm üzeri' : f1(D.strut.dorsal.w) + ' mm'}, kaudal ${D.strut.caudal.w >= 20 ? '20 mm üzeri' : f1(D.strut.caudal.w) + ' mm'}.`);
+  const tr = RS.tears(st); if (tr.length) P.push(`Elevasyonda mukoza yırtığı: ${tr.map(t => `${t.s ? 'sağda' : 'solda'} ${f1(t.d)} mm, ${(t.n || 0) >= RS.tearN(t) ? 'emilebilir sütürle onarıldı' : 'onarılmadı'}`).join('; ')}.`);
+  if (RS.packDone(st, 's')) P.push('Septuma geçici hemostaz tamponu uygulandı, osteotomiden önce çıkarıldı.');
   const T = { cont: '4 mm osteotom, sürekli', perf: '2 mm osteotom, perforan', piezo: 'piezo' }, O = st.ost.filter(o => o.p >= 1 && o.type !== 'gs'), by = {}; for (const o of O) { const k = `${low(RS.OST[o.type].ad)} (${T[o.tech]})`; (by[k] = by[k] || new Set()).add(o.sd); } for (const k in by) P.push(`${by[k].size > 1 ? 'İki taraflı' : CAP[[...by[k]][0]]} ${k}.`);
   if (SD.some(s => D.bone[s].some(p => p.mob))) P.push(`İnfraktür ile yan duvarlar mobilize edildi (${SD.filter(s => D.mob[s]).map(s => { const k = RS.boneEnds(D, st, s); return `${CAP[s].toLowerCase()} üst uç ${f1(k.sup)}, alt uç ${f1(k.inf)} mm mediale`; }).join('; ')}).`);
+  if (RS.packDone(st, 'o')) P.push('Osteotomi sonrası geçici tampon ve dıştan bası ile hemostaz sağlandı, tamponlar çıkarıldı.');
   for (const g of D.placed) P.push(`${g.tpl ? RS.TPL[g.tpl].ad : 'Kıkırdak greft'}, ${dims(g)}: ${low(D.beds[g.place.bed].ad)}; ${D.nS(g) ? D.nS(g) + ' sütürle sabitlendi' : 'sütür konmadı'}.`);
   const fl = sid(s => D.flp[s]); if (fl) P.push(`ULC'nin dorsum üstünde kalan medial kenarı içe katlanarak spreader flep oluşturuldu (${fl}).`);
   const us = sid(s => D['mv' + s]); if (us) P.push(`ULC ${SD.some(s => D.spr[s]) ? 'spreader greft ve septuma' : 'septuma'} dikilerek orta çatı onarıldı (${us}).`);
   if (min(D.llcW.L, D.llcW.R) < 9.4) P.push(`Sefalik trim; lateral krusta solda ${f1(D.llcW.L)}, sağda ${f1(D.llcW.R)} mm bırakıldı.`);
   const tp = [['td', 'transdomal'], ['id', 'interdomal'], ['lcm', 'lateral krural mattress'], ['mc', 'medial krural'], ['cs', 'kolumella-septal']].filter(([k]) => has(k)).map(q => q[1]); if (tp.length) P.push(`Tip sütürleri: ${tp.join(', ')}.`); if (has('dg') && sup.seg) P.push('Domlar septal extension grefte asıldı.');
-  P.push('Flep redrape edildi, insizyonlar kapatıldı, nazal atel uygulandı.');
+  const pe = (st.pk || {}).e, PE = { q: 'Septum yaprakları emilebilir transseptal sütürle birleştirildi; nazal tampon konmadı.', s: 'İki yana silikon splint kondu ve septuma sütürle tutturuldu.', t: 'İki yana nazal tampon kondu.' }[pe]; if (PE) P.push(PE);
+  P.push('Flep redrape edildi, insizyonlar kapatıldı, nazal atel uygulandı.' + (['v', 's', 'o'].some(k => (st.pk || {})[k]) ? ' Geçici tamponların tümü çıkarıldı, sayım tam.' : ''));
   const C = RS.checks(B, st, D).filter(q => q.ok < 1), f = x => x.toFixed(2).replace('.', ',');
   return ['AMELİYAT NOTU (simülasyon kaydı)', '', `Hasta: ${c.cins === 'K' ? 'Kadın' : 'Erkek'}, ${c.yas} yaşında. ${c.yak}`, `Bulgular: ${c.not}. Cilt ${RS.CILT[RS.cilt(c)][0]}.`, 'Ameliyat: Açık rinoplasti. Genel anestezi, orotrakeal entübasyon.', '', 'Teknik', ...P.map((t, i) => `${i + 1}. ${t}`), '', 'Ölçümler (önce, sonra)', `Nazofrontal açı: ${round(pre.nfa)}°, ${round(m.nfa)}°`, `Nazolabial açı: ${round(pre.nla)}°, ${round(m.nla)}°`, `Projeksiyon / boy: ${f(pre.goode)}, ${f(m.goode)}`, `Hump: ${f1(max(0, pre.hump))} mm, ${f1(max(0, m.hump))} mm`, ...(B.dev ? [`Orta hattan sapma: ${f1(pre.dev)} mm, ${f1(m.dev)} mm`] : []), ...(C.length ? ['', 'İzlemde dikkat', ...C.map(q => `- ${q.b}: ${q.t}`)] : [])].join('\n');
 };
