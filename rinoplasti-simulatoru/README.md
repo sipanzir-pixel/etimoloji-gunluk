@@ -6,7 +6,7 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 
 ## Aşamalar
 
-1. Analiz: vaka özeti, hedefler, yüz ölçümleri
+1. Analiz: vaka özeti, hedefler, yüz ölçümleri. Tabloda seçilen ölçüm (nazofrontal ve nazolabial açı, projeksiyon / boy, hump, kemik taban) model üzerinde çizilir
 2. İnsizyon ve flep: isteğe bağlı adrenalinli infiltrasyon, ters V transkolumellar ve marjinal insizyon, supraperikondriyal elevasyon
 3. Dorsum: ULC ayrılması (önden), sonra yandan kesitte yeni dorsum çizgisi ve komponent redüksiyon (bistüriyle serbest kesi, Rubin ve tokmak, raspa)
 4. Septum grefti: mukoperikondriyum elevasyonu, serbest kesi, L-strut ölçümü
@@ -51,6 +51,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/model.js`: durumdan 3B modele
 - `js/logic.js`: destek, mobilite, ölçüm ve denetim kuralları
 - `js/iyilesme.js`: iyileşme süreci, geç sonuç, ameliyat notu
+- `js/olcum.js`: yüz analizi ölçümlerinin model üzerinde gösterimi
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
 - `js/app.js`: alet davranışları, geri alma, kayıt
