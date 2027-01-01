@@ -88,8 +88,9 @@ RS.R = {
 
 /* ---------- Levha örgüsü: 2B bölge + map(u,v)->üst/alt yüz ---------- */
 /* map(u,v,out): out[0..2] üst, out[3..5] alt */
-RS.sheet = (T, regions, map, { h = .8, edge = .45 } = {}) => {
-  const P = [], N = [], U = [], I = [], W = [], SD = [], A = new Float64Array(6), B = new Float64Array(6), C = new Float64Array(6);
+RS.sheet = (T, regions, map, { h = .8, edge = .45, nat } = {}) => {
+  /* nat(u, w): doğal (kesilmemiş) kenar; kesi yüzü malzemesi yerine üst yüzün malzemesini alır */
+  const P = [], N = [], U = [], I = [], IN = [], W = [], SD = [], A = new Float64Array(6), B = new Float64Array(6), C = new Float64Array(6);
   const e = .15, vert = (u, w, side) => {
     map(u, w, A); map(u + e, w, B); map(u, w + e, C); const o = side ? 3 : 0;
     let ax = B[o] - A[o], ay = B[o + 1] - A[o + 1], az = B[o + 2] - A[o + 2], bx = C[o] - A[o], by = C[o + 1] - A[o + 1], bz = C[o + 2] - A[o + 2];
@@ -131,12 +132,12 @@ RS.sheet = (T, regions, map, { h = .8, edge = .45 } = {}) => {
         const dx = c[k2][0] - c[k][0], dy = c[k2][1] - c[k][1], ox = ccw ? dy : -dy, oy = ccw ? -dx : dx, l = hypot(ox, oy) || 1; map(c[k][0] + ox / l * .05 * (c0 === r.o ? 1 : -1) * 1, c[k][1] + oy / l * .05 * (c0 === r.o ? 1 : -1), B);
         const outv = [B[0] - t[k][0], B[1] - t[k][1], B[2] - t[k][2]], g = v.dot(outv, m) * sg >= 0 ? 1 : -1;
         P.push(...t[k], ...t[k2], ...b[k2], ...b[k]); for (const z of [n1, n2, n2, n1]) N.push(z[0] * g, z[1] * g, z[2] * g); U.push(...c[k], ...c[k2], ...c[k2], ...c[k]); SD.push(1, 1, -1, -1);
-        W.push(...(g > 0 ? [base, base + 1, base + 2, base, base + 2, base + 3] : [base, base + 2, base + 1, base, base + 3, base + 2]));
+        (nat && nat((c[k][0] + c[k2][0]) / 2, (c[k][1] + c[k2][1]) / 2) ? IN : W).push(...(g > 0 ? [base, base + 1, base + 2, base, base + 2, base + 3] : [base, base + 2, base + 1, base, base + 3, base + 2]));
       }
     }
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
-  g.setIndex(I.concat(W)); g.addGroup(0, I.length, 0); g.addGroup(I.length, W.length, 1); g.userData.side = SD; return g;
+  g.setIndex(I.concat(IN, W)); g.addGroup(0, I.length + IN.length, 0); g.addGroup(I.length + IN.length, W.length, 1); g.userData.side = SD; return g;
 };
 
 /* ---------- Ayrıntı dokusu (döşenebilir): R fbm, G gözenek, B damar, A ince tane ---------- */

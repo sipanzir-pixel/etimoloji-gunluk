@@ -24,6 +24,14 @@ Mobil kemik tek blok kaymaz; parmağın bastığı uç daha çok mediale gelir. 
 
 Double osteotomide aynı yan duvara önce intermediate, sonra lateral hat konur. Medial parça ara hattan menteşelenerek çatıyı kapatır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burunda önerilir ([Bracaglia 2004](https://doi.org/10.1016/j.bjps.2003.11.008)). Parmağın yerine göre iki ucun kayma oranı modelin varsayımıdır.
 
+## Septum sırtı
+
+Redüksiyon çizgisi septum, kemik ve ULC'yi birlikte indirir. Osteotomi ve infraktürden sonra yan duvarlar çökerse septum yüksek kalabilir. "Septum sırtını düzelt" bölümü septumu yan duvarlarla karşılaştırır (kırmızı yüksek, yeşil aynı düzey, mavi alçak) ve yalnız septumu indirir: bistüri kıkırdağı tek hareketle tıraşlar, makas kısa ısırıklarla ilerler ve kemik septumu da keser. Dorsum, osteotomi ve greft yerleştirme aşamalarında açılır. Septumun ayrı ve kademeli azaltılması [Rohrich 2004](https://doi.org/10.1097/01.prs.0000135861.45986.cf) komponent redüksiyonuna dayanır; 0,5 mm eşiği modelin varsayımıdır.
+
+## Tek dikiş
+
+Tip ve greft yerleştirme aşamalarında dikiş, kıkırdak üzerinde kalemle çizilir: başlangıç giriş, bitiş çıkış deliğidir. Delikler sürüklenerek düzeltilir, türü ve aralığı canlı yazılır. Dikiş atılınca eğri iğne çizilen yoldan geçer, ip bağlanır. Bilinen bir sütür türüne uymayan dikiş de atılabilir; burnun biçimini değiştirmez.
+
 ## Geri alma
 
 "Geri al" ve "Yinele" ameliyatın bütün aşamalarında, kısa görevlerde ve sorularda modelin sol altındadır. Düğme hangi işlemin geri alınacağını yazar. Bir aşamada birden çok işlem yapıldıysa panelin altındaki "Bu aşamayı baştan al" hepsini birden geri alır; sonraki aşamalarda yapılanlar da birlikte gider ve tek "Yinele" hepsini geri getirir. Son 20 işlem sayfa yenilense de geri alınabilir. Sorularda yanıt vermeden önceki seçim, ayar ya da işaret geri alınır.
@@ -77,6 +85,8 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
+- `js/septum.js`: septum sırtının bistüri ve makasla düzeltilmesi, yan duvarla karşılaştırma
+- `js/kalem.js`: kalemle çizilen tek dikiş, giriş ve çıkış delikleri, iğnenin geçişi
 - `js/asama.js`: aşamada kalan işler, aşama tamamlanma bildirimi ve sonraki aşamaya geçiş
 - `js/sutur.js`: tip sütürlerinin yakın planı, sütürsüz ve sütürlü hâl
 - `js/sinav.js`: sınav modu, plan formu ve plan puanı

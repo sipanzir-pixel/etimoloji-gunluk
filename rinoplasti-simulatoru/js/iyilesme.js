@@ -54,6 +54,7 @@ RS.note = (B, st, D, pre, dims) => {
   P.push('Transkolumellar ters V ve iki taraflı marjinal insizyonla açık yaklaşım. Flep supraperikondriyal ve subperiostal planda kaldırıldı.');
   if (st.sep.L || st.sep.R) P.push(`Üst lateral kıkırdaklar septumdan ayrıldı (${sid(s => st.sep[s])}).`);
   if (D.maxR > .2) P.push(`Komponent dorsal redüksiyon yapıldı, en çok ${f1(D.maxR)} mm.`);
+  if (st.Rs) { const q = RS.sepAn(B, st, D); if (q.ex > .1) P.push(`Septum sırtı yan duvar düzeyine getirildi, en çok ${f1(q.ex)} mm ek azaltma.`); }
   if ((st.rel || 0) >= .6) P.push(`Kaudal septum maksiller krest ve anterior nazal spinadan ayrıldı${D.trim > 1.2 ? `; alt kenardan ${f1(D.trim)} mm şerit çıkarıldı` : ''}${D.ans ? '; spinaya sütürle orta hatta sabitlendi' : ''}.`);
   const A = st.sept.reduce((s, r) => s + RS.R.area(r), 0), A0 = RS.R.area(B.sept0.cart); if (A < A0 - 40) P.push(`Mukoperikondriyum eleve edilerek septal kıkırdak alındı (yaklaşık ${round((A0 - A) / 10) * 10} mm², dorsal redüksiyon dahil). Kalan L-strut: dorsal ${D.strut.dorsal.w >= 20 ? '20 mm üzeri' : f1(D.strut.dorsal.w) + ' mm'}, kaudal ${D.strut.caudal.w >= 20 ? '20 mm üzeri' : f1(D.strut.caudal.w) + ' mm'}.`);
   const T = { cont: '4 mm osteotom, sürekli', perf: '2 mm osteotom, perforan', piezo: 'piezo' }, O = st.ost.filter(o => o.p >= 1 && o.type !== 'gs'), by = {}; for (const o of O) { const k = `${low(RS.OST[o.type].ad)} (${T[o.tech]})`; (by[k] = by[k] || new Set()).add(o.sd); } for (const k in by) P.push(`${by[k].size > 1 ? 'İki taraflı' : CAP[[...by[k]][0]]} ${k}.`);

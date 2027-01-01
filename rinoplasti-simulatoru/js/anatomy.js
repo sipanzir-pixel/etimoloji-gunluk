@@ -174,6 +174,8 @@ RS.boneBase = (B, s) => {                                                       
 RS.boneThk = (x, y) => { const a = abs(x); return lerp(1.15, 2.4, smooth(5, 12, a)) + .9 * smooth(33, 42, y) + .5 * smooth(3.5, 0, a) * smooth(20, 30, y); };
 RS.PIR = y => interp(y, [-3, 3.5, 10.5, 17.5, 22, 23], [11.4, 11.6, 10, 7.2, 3.4, 0]);
 RS.PIRY = x => interp(x, [0, 3.4, 7.2, 10, 11.6], [23, 22, 17.5, 10.5, 3.5]);
+/* piriform kenara uzaklık (mm), kemiğin doğal kenarında 0 */
+RS.pirD = (() => { const W = 47, H = 133, a = new Float32Array(W * H); let ok = 0; return (x, y) => { if (!ok) { const P = RS.R.spline([[-3, 23.2], [.05, 23], [3.4, 22], [7.2, 17.5], [10, 10.5], [11.6, 3.5], [11.4, -3], [8.6, -8.6], [4, -11], [.05, -12.2], [-3, -12.3]], 6); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) a[j * W + i] = RS.R.pathd([i / 2, j / 2 - 19], P); ok = 1; } const X = clamp(abs(x) * 2, 0, W - 1.001), Y = clamp((y + 19) * 2, 0, H - 1.001), i = X | 0, j = Y | 0, u = X - i, w = Y - j; return (a[j * W + i] * (1 - u) + a[j * W + i + 1] * u) * (1 - w) + (a[(j + 1) * W + i] * (1 - u) + a[(j + 1) * W + i + 1] * u) * w; }; })();
 RS.CANTHUS_Y = 32.5;
 /* Osteotomi şablonları — kontrol noktaları [|x|,y] */
 RS.OST = {

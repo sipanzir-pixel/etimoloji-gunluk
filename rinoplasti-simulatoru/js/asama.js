@@ -31,7 +31,7 @@ RS.makeStep = (A, { h, btn, p }, el) => {
       return L.length ? h('section', { cls: 'nxs' }, h('h3', null, `Sıradaki aşama: ${RS.STAGES[n]}`), p(`Bu aşamada kalan: ${L.join(', ')}.`), go('')) : h('section', { cls: 'nxs ok' }, h('h3', null, title()), p(n ? `Sırada ${RS.STAGES[n].toLocaleLowerCase('tr')} var. ${NE[n]}` : 'Görevi bitirip puanınızı görebilirsiniz.'), go('pri')); },
     /* modelin üstündeki bildirim: aşama bu oturumda tamamlandığı anda çıkar */
     sync() { const k = [ui.mode, A.B.cs.id, ui.stage].join(), use = on() && ui.mode !== 'exam' && !A.st().closed, done = use && !RS.stepLeft(A).length; if (k !== key) { key = k; pop = false; } else if (use && done && !was && ui.stage !== 4) pop = true; if (use) { if (!done) pop = false; was = done; }
-      const show = pop && use && !ui.air && !ui.sf && !ui.before && !ui.cmp && ui.peek === null; el.hidden = !show; if (show) el.replaceChildren(h('b', null, title(1)), go('pri'), btn('×', () => { pop = false; el.hidden = true; }, 'x', { 'aria-label': 'Bildirimi kapat' })); }
+      const show = pop && use && !ui.air && !ui.sf && !ui.sd && !ui.pen && !ui.before && !ui.cmp && ui.peek === null; el.hidden = !show; if (show) el.replaceChildren(h('b', null, title(1)), go('pri'), btn('×', () => { pop = false; el.hidden = true; }, 'x', { 'aria-label': 'Bildirimi kapat' })); }
   };
 };
 }

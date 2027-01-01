@@ -20,7 +20,7 @@ RS.goals = (B, D) => {
   if (pre.d > .8 || now.d > .8) G.push({ k: 'sym', b: 'Simetri', st: 5, f: o => band(o.d, -2, -1, .8, 2.6), t: o => `Yan duvarlar arası fark ${f1(o.d)} mm.`, h: 'en çok 0,8 mm' });
   return G.map(g => ({ k: g.k, b: g.b, st: g.st, h: g.h, p0: g.f(pre), s: g.f(now), t0: g.t(pre), t: g.t(now), w: g.f(pre) < .8 ? 3 : 1 }));
 };
-const AID = { incise: 'insizyon', flap: 'flep', sep: 'ULC ayırma', line: 'dorsum çizgisi', resect: 'dorsum rezeksiyonu', muc: 'mukoza elevasyonu', harv: 'greftin alınması', fix: 'greft tespiti', gu: 'ULC dikişi', rel: 'krestten ayırma', trim: 'alt şerit', ans: 'spina sütürü', flp: 'spreader flep', sut: 'tip sütürleri', hang: 'domların asılması' };
+const AID = { incise: 'insizyon', flap: 'flep', sep: 'ULC ayırma', line: 'dorsum çizgisi', resect: 'dorsum rezeksiyonu', muc: 'mukoza elevasyonu', harv: 'greftin alınması', fix: 'greft tespiti', gu: 'ULC dikişi', rel: 'krestten ayırma', trim: 'alt şerit', ans: 'spina sütürü', flp: 'spreader flep', sut: 'tip sütürleri', hang: 'domların asılması', sd: 'septum sırtının eşitlenmesi' };
 /* denetim başlığı -> [bölüm, ağırlık, aşama] */
 const MAP = [[/^L-strut/, 'y', 3, 3], [/^Açık çatı/, 'y', 3, 5], [/^Orta çatı/, 'y', 3, 6], [/^Tip desteği/, 'y', 3, 7], [/^Lateral krus/, 'y', 1.5, 7], [/^Sabitlenmemiş/, 'y', 2, 6], [/^Kesinin/, 't', 4, 3], [/^Webster/, 't', 3, 5], [/^Rocker/, 't', 4, 5], [/^Medial osteotomi/, 't', 4, 5], [/^Shield/, 't', 3, 7], [/^İnterdomal/, 't', 3, 7], [/^Dom simetrisi/, 't', 3, 7], [/^Transdomal/, 't', 2, 7], [/^Lateral krural steal/, 't', 2, 7], [/^Septum orta/, 'y', 4, 3], [/^Kaudal septum/, 't', 3, 3], [/^Spreader flep/, 'y', 2, 6]];
 RS.score = (B, st, D) => {
