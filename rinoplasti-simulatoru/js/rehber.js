@@ -50,8 +50,9 @@ RS.demo = (A, K) => {
     if (strip) { const r = st.llc[strip].slice().sort((a, b) => R.area(a) - R.area(b))[0], o = R.obb(r).c, p = llc(strip, ...o); return { id: 'forceps', taps: 1, t: 'Ayrılan şeride dokunun; çıkar ve greft masasına gider.', P: [p, p] }; }
     const wide = ['L', 'R'].find(k => D.llcW[k] > 9.2); if (wide) { const f = M.top(RS.llcMap(M.curves[wide]), .35), P = []; for (let q = 24; q < 47; q += 1) { const t = -RS.LLC.half(q) * .88 + 6; P.push(f(q, min(t, RS.LLC.half(q) * 1.12))); } return { id: 'blade15', v: 'tip', t: `Kaudalde 6 mm bırakarak ${CAP[wide]} lateral krusun sefalik kenarından şerit kesin.`, P }; }
     const s = ['L', 'R'].find(k => !has('td', k)); if (s) return { id: 'needle', v: 'tip', taps: 1, t: `Transdomal sütür: ${CAP[s]} domun bir yanından girin, öbür yanından çıkın.`, P: [llc(s, 20.6, .6), llc(s, 26.6, 1.1)] };
-    if (!has('id')) return { id: 'needle', v: 'tip', taps: 1, t: 'İnterdomal sütür: bir domdan girip karşı domdan çıkın.', P: [llc('L', 21.6, .4), llc('R', 21.6, .4)] };
+    if (!has('id')) return { id: 'needle', v: 'tip', taps: 1, t: 'İnterdomal sütür: bir domdan girip karşı domdan çıkın.', P: [llc('L', 19.4, .3), llc('R', 19.4, .3)] };
     if (!D.segOK) { const p = llc('L', 23.5); return { id: 'forceps', t: 'Domu pensetle tutup taşıyın. Destek yoksa bırakınca geri yaylanır.', P: [p, v.add(p, [0, 1.5, 3.5])] }; }
+    return { t: 'Tip sütürleri kondu. Paneldeki "Cildi örtüp bak" ile sonucu görün, gerekirse sütür gerginliğini değiştirin.' };
   }
   return null;
 };

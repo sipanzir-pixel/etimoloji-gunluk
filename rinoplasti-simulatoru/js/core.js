@@ -89,12 +89,12 @@ RS.R = {
 /* ---------- Levha örgüsü: 2B bölge + map(u,v)->üst/alt yüz ---------- */
 /* map(u,v,out): out[0..2] üst, out[3..5] alt */
 RS.sheet = (T, regions, map, { h = .8, edge = .45 } = {}) => {
-  const P = [], N = [], U = [], I = [], W = [], A = new Float64Array(6), B = new Float64Array(6), C = new Float64Array(6);
+  const P = [], N = [], U = [], I = [], W = [], SD = [], A = new Float64Array(6), B = new Float64Array(6), C = new Float64Array(6);
   const e = .15, vert = (u, w, side) => {
     map(u, w, A); map(u + e, w, B); map(u, w + e, C); const o = side ? 3 : 0;
     let ax = B[o] - A[o], ay = B[o + 1] - A[o + 1], az = B[o + 2] - A[o + 2], bx = C[o] - A[o], by = C[o + 1] - A[o + 1], bz = C[o + 2] - A[o + 2];
     let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; if (hypot(nx, ny, nz) < 1e-6) { nx = A[0] - A[3]; ny = A[1] - A[4]; nz = A[2] - A[5]; } const s = (nx * (A[0] - A[3]) + ny * (A[1] - A[4]) + nz * (A[2] - A[5])) >= 0 ? 1 : -1, l = (side ? -s : s) / (hypot(nx, ny, nz) || 1);
-    P.push(A[o], A[o + 1], A[o + 2]); N.push(nx * l, ny * l, nz * l); U.push(u, w); return P.length / 3 - 1;
+    P.push(A[o], A[o + 1], A[o + 2]); N.push(nx * l, ny * l, nz * l); U.push(u, w); SD.push(side ? -1 : 1); return P.length / 3 - 1;
   };
   /* yüzey yönü: (du x dv) üst yüze bakıyor mu */
   const tri = (a, b, c, side) => { I.push(...(flipOf() !== !!side ? [a, c, b] : [a, b, c])); };
@@ -130,13 +130,13 @@ RS.sheet = (T, regions, map, { h = .8, edge = .45 } = {}) => {
         /* dış yön denetimi: çokgenin dışına bakan 2B normal */
         const dx = c[k2][0] - c[k][0], dy = c[k2][1] - c[k][1], ox = ccw ? dy : -dy, oy = ccw ? -dx : dx, l = hypot(ox, oy) || 1; map(c[k][0] + ox / l * .05 * (c0 === r.o ? 1 : -1) * 1, c[k][1] + oy / l * .05 * (c0 === r.o ? 1 : -1), B);
         const outv = [B[0] - t[k][0], B[1] - t[k][1], B[2] - t[k][2]], g = v.dot(outv, m) * sg >= 0 ? 1 : -1;
-        P.push(...t[k], ...t[k2], ...b[k2], ...b[k]); for (const z of [n1, n2, n2, n1]) N.push(z[0] * g, z[1] * g, z[2] * g); U.push(...c[k], ...c[k2], ...c[k2], ...c[k]);
+        P.push(...t[k], ...t[k2], ...b[k2], ...b[k]); for (const z of [n1, n2, n2, n1]) N.push(z[0] * g, z[1] * g, z[2] * g); U.push(...c[k], ...c[k2], ...c[k2], ...c[k]); SD.push(1, 1, -1, -1);
         W.push(...(g > 0 ? [base, base + 1, base + 2, base, base + 2, base + 3] : [base, base + 2, base + 1, base, base + 3, base + 2]));
       }
     }
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
-  g.setIndex(I.concat(W)); g.addGroup(0, I.length, 0); g.addGroup(I.length, W.length, 1); return g;
+  g.setIndex(I.concat(W)); g.addGroup(0, I.length, 0); g.addGroup(I.length, W.length, 1); g.userData.side = SD; return g;
 };
 
 /* ---------- Ayrıntı dokusu (döşenebilir): R fbm, G gözenek, B damar, A ince tane ---------- */
@@ -165,13 +165,13 @@ RS.tissue = (T, det, o) => {
     uDet: { value: det }, uC2: { value: new T.Color(o.c2 || o.color) }, uC2a: { value: o.c2a ?? 0 }, uVes: { value: new T.Color(o.ves || '#a02020') }, uVesA: { value: o.vesA ?? 0 },
     uSc: { value: new T.Vector3(...(o.scale || [.03, .09, .05])) }, uB: { value: new T.Vector3(...(o.bump || [.2, .2, 0])) }, uWrap: { value: new T.Vector3(...(o.wrap || [.3, .12, .08])) },
     uMole: { value: o.mole || RS.noMole(T) }, uSkin: { value: new T.Vector3(...(o.skin || [0, 0, 0])) },
-    uWet: { value: o.wet ?? 0 }, uBlood: RS.uBlood, uBl: { value: o.blood ?? 0 }, uEdge: { value: o.edge ?? 0 }, uGrain: { value: o.grain ?? 0 }
+    uWet: { value: o.wet ?? 0 }, uBlood: RS.uBlood, uBl: { value: o.blood ?? 0 }, uEdge: { value: o.edge ?? 0 }, uGrain: { value: o.grain ?? 0 }, uPer: { value: new T.Vector3(...(o.per || [0, 0, 0])) }
   };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest;attribute float aSeb;varying vec3 vR;varying float vSeb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aRest;vSeb=aSeb;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vR;varying float vSeb;uniform vec4 uMole[5];uniform vec3 uSkin;uniform sampler2D uDet;uniform vec3 uC2,uVes,uSc,uB,uWrap;uniform float uC2a,uVesA,uWet,uEdge,uGrain,uBlood,uBl;float bld;
+varying vec3 vR;varying float vSeb;uniform vec4 uMole[5];uniform vec3 uSkin,uPer;uniform sampler2D uDet;uniform vec3 uC2,uVes,uSc,uB,uWrap;uniform float uC2a,uVesA,uWet,uEdge,uGrain,uBlood,uBl;float bld,pr=0.;
 vec3 tw;vec4 tri(vec3 p,float s){return texture2D(uDet,p.yz*s)*tw.x+texture2D(uDet,p.zx*s+.37)*tw.y+texture2D(uDet,p.xy*s+.71)*tw.z;}
 float hgt(vec3 p){vec4 a=tri(p,uSc.x),b=tri(p,uSc.y);return a.r*uB.x*6.+b.g*uB.y*1.4*max(0.,1.+vSeb*1.5)+a.b*uB.z*2.;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -184,6 +184,10 @@ if(uSkin.x>0.){diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.86,.82),uSkin.x*(smooth
 float fm=exp(-pow((abs(vR.x)-20.)/24.,2.)-pow((vR.y-9.)/15.,2.))*smoothstep(-16.,-8.,vR.y);if(uSkin.y>0.){vec4 dF=tri(vR,.0135);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.47,.36),uSkin.y*fm*smoothstep(.34,.62,1.-dF.g)*smoothstep(.32,.6,dA.r));}
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.07,.06),uSkin.z*max(0.,vSeb)*.8*smoothstep(.66,1.,dC.b)*smoothstep(.45,.7,dA.r));
 for(int i=0;i<5;i++){float md=distance(vR,uMole[i].xyz)/uMole[i].w;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.032,.018),.82*smoothstep(1.15,.7,md+(dC.r-.5)*.5));}}
+if(uPer.x>0.){/* kıkırdak üstünde ince zar, kılcal damar; doğal kenarda yumuşak doku artığı */float ed=clamp(vSeb,0.,1.);
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,.80,.72),uPer.y*(ed*.55+.5*smoothstep(.45,.8,dA.r)*smoothstep(.3,.7,dB.r)));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.045,.05),uPer.z*(.25+.75*ed)*smoothstep(.55,.95,dB.b)*smoothstep(.3,.65,dA.r));
+pr=uPer.x*smoothstep(.42,.95,ed*1.05+(dA.r-.5)*.8+(dC.r-.5)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.47,.085,.07),vec3(.60,.26,.15),smoothstep(.45,.8,dC.r)),pr*.85);}
 float bk=uBlood*uBl;bld=smoothstep(1.02-bk,1.16-bk*.85,dA.r*.62+dB.r*.3+dC.r*.22);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.008,.012),bld*.86);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(1.+(.5-dA.r)*uWet*1.4),.06,1.);roughnessFactor=mix(roughnessFactor,.12,bld*.8);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
