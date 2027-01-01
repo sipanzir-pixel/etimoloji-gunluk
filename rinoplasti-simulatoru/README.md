@@ -71,6 +71,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
+- `js/asama.js`: aşamada kalan işler, aşama tamamlanma bildirimi ve sonraki aşamaya geçiş
 - `js/sutur.js`: tip sütürlerinin yakın planı, sütürsüz ve sütürlü hâl
 - `js/sinav.js`: sınav modu, plan formu ve plan puanı
 - `js/app.js`: alet davranışları, geri alma, kayıt
