@@ -22,7 +22,7 @@ RS.goals = (B, D) => {
 };
 const AID = { incise: 'insizyon', flap: 'flep', sep: 'ULC ayırma', line: 'dorsum çizgisi', resect: 'dorsum rezeksiyonu', muc: 'mukoza elevasyonu', harv: 'greftin alınması', fix: 'greft tespiti', gu: 'ULC dikişi', rel: 'krestten ayırma', trim: 'alt şerit', ans: 'spina sütürü', flp: 'spreader flep', sut: 'tip sütürleri', hang: 'domların asılması', sd: 'septum sırtının eşitlenmesi' };
 /* denetim başlığı -> [bölüm, ağırlık, aşama] */
-const MAP = [[/^L-strut/, 'y', 3, 3], [/^Açık çatı/, 'y', 3, 5], [/^Orta çatı/, 'y', 3, 6], [/^Tip desteği/, 'y', 3, 7], [/^Lateral krus/, 'y', 1.5, 7], [/^Sabitlenmemiş/, 'y', 2, 6], [/^Kesinin/, 't', 4, 3], [/^Webster/, 't', 3, 5], [/^Rocker/, 't', 4, 5], [/^Medial osteotomi/, 't', 4, 5], [/^Shield/, 't', 3, 7], [/^İnterdomal/, 't', 3, 7], [/^Dom simetrisi/, 't', 3, 7], [/^Transdomal/, 't', 2, 7], [/^Lateral krural steal/, 't', 2, 7], [/^Septum orta/, 'y', 4, 3], [/^Kaudal septum/, 't', 3, 3], [/^Spreader flep/, 'y', 2, 6]];
+const MAP = [[/^L-strut/, 'y', 3, 3], [/^Açık çatı/, 'y', 3, 5], [/^Orta çatı/, 'y', 3, 6], [/^Tip desteği/, 'y', 3, 7], [/^Lateral krus/, 'y', 1.5, 7], [/^Sabitlenmemiş/, 'y', 2, 6], [/^Kesinin/, 't', 4, 3], [/^Webster/, 't', 3, 5], [/^Rocker/, 't', 4, 5], [/^Medial osteotomi/, 't', 4, 5], [/^Shield/, 't', 3, 7], [/^İnterdomal/, 't', 3, 7], [/^Dom simetrisi/, 't', 3, 7], [/^Transdomal/, 't', 2, 7], [/^Lateral krural steal/, 't', 2, 7], [/^(Kolumella-septal|Tip rotasyon) sütürü/, 't', 2, 7], [/^Septum orta/, 'y', 4, 3], [/^Kaudal septum/, 't', 3, 3], [/^Spreader flep/, 'y', 2, 6]];
 RS.score = (B, st, D) => {
   const G = RS.goals(B, D), W = G.reduce((a, g) => a + g.w, 0), did = D.maxR > .2 || st.ost.length || st.grafts.length || st.sut.length || D.llcW.L < 7.6 || D.llcW.R < 7.6, I = [];
   for (const g of G) I.push({ c: 'e', b: g.b, t: `${g.t} Hedef ${g.h}.`, m: 45 * g.w / W, s: g.s, st: g.st });
@@ -57,6 +57,11 @@ RS.RF = {
   ins: ['Rohrich 2020', '10.1097/GOX.0000000000002679', 'Basamaklı transkolumellar kesi kolumellanın en dar yerinden 2-3 mm vestibüle taşınır; infrakartilajinöz kesi lateral krusun kaudal kenarını izler.'],
   boxy: ['Rohrich ve Adams 2001', 'pm:11396487', 'Boxy tip sınıflaması: ayrışma açısı 30 derecenin ya da dom yayı 4 mm\'nin üstünde.'],
   steal: ['Patrocínio 2014', '10.1001/jamafacial.2014.486', 'Lateral krural steal: ortalama 4,2 mm kaydırmayla nazolabial açı 89,5\'ten 109,2 dereceye çıktı; projeksiyon artışı küçük.'],
+  rot: ['Pedroza 2018', '10.1001/jamafacial.2017.2450', 'Domlar laterale alındığında mm başına rotasyon 1. haftada 3,6, 6. ayda 3,4 derece (323 primer olgu); nazolabial açı 92,7\'den 105,5\'e, sonra 102,1 dereceye.'],
+  inter: ['Guyuron ve Behmand 2003', '10.1097/01.PRS.0000076505.83375.74', 'Tip sütürlerinin birbirine etkisi: medial krus-septum ve tip rotasyon sütürleri tipi sefaliğe çevirir, kolumellayı geri çeker; medial krural sütür rotasyon yapmaz.'],
+  tig: ['Aksakal 2021', '10.1016/j.joms.2020.09.030', 'Kaudal septuma asma (tongue-in-groove) ile nazolabial açı 96,8\'den 108,2 dereceye çıktı; septokolumellar sütür ve serbest strut ile artış 3,4 derece.'],
+  kss: ['Korkmaz 2015', '10.1097/SCS.0000000000001366', 'Kolumella-septal sütür nazolabial açıyı daha çok artırır; aşırı rotasyon riski de daha yüksektir.'],
+  tdrot: ['Jang 2007', '10.1007/s00266-006-0109-5', 'Transdomal sütürün tek başına tip rotasyonuna etkisi anlamlı değil.'],
   mpp: ['Ilhan 2026', '10.1093/asjof/ojag196', 'Steal noktası sefaliğe alındıkça projeksiyon önce en yükseğe çıkar, sonra azalır; rotasyon artmayı sürdürür.'],
   mattr: ['Gruber 2005', '10.1097/01.prs.0000150145.39509.db', 'Yatay matris sütürde ısırık aralığı 0,5 mm kıkırdakta 6-8 mm olmalı; dar aralık konveksiteyi düzeltmez, geniş aralık dengesiz.'],
   ceph: ['Bilkay 2022', '10.1097/SCS.0000000000008409', 'Transdomal sütürün sefalik yerleşimi; yanlış yerleşim nostril apeksini ve lateral krus konumunu bozar.'],

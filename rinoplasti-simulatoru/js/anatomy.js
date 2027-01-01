@@ -2,6 +2,7 @@
 {
 const { min, max, abs, sqrt, floor, ceil, round, PI, hypot, exp, cos, sin } = Math;
 const { clamp, lerp, smooth, interp, curve, v } = RS;
+const HINGE = RS.HINGE = 113.5; /* z */
 const TIP = [0, 1, 130.8], TD = [0, -.79, .613], ND = [0, .613, .79];
 
 /* ---- Vaka tanımları: nötr yüzün üzerine ameliyat öncesi biçim ---- */
@@ -44,6 +45,8 @@ RS.field = (p, L, out) => {
   if (L.bmi && L.bmi[s]) dx -= sg * (L.bmi[s][0] + L.bmi[s][1] / 2 * RS.boneU(y)) * smooth(1, 8, ax) * smooth(21, 10, ax) * smooth(13, 21, y) * smooth(40, 30, y);
   if (L.mid) dx += sg * L.mid[s] * smooth(.8, 5, ax) * smooth(18, 9, ax) * smooth(2, 9, y) * smooth(24, 15, y);
   if (L.tip) { const w = smooth(111.5, 127.5, z + max(0, y) * .25) * smooth(23, 5, y) * smooth(17, 7, ax); dx += L.tip[0] * w; dy += L.tip[1] * w; dz += L.tip[2] * w; }
+  /* rotasyon (derece): kolumella ile tip, subnazaledeki menteşeden uzaklığıyla orantılı yükselir; projeksiyon değişmez */
+  if (L.rot && z > HINGE) dy += Math.tan(L.rot * PI / 180) * (z - HINGE) * smooth(HINGE, HINGE + 3, z) * smooth(23, 5, y) * smooth(17, 7, ax);
   if (L.bulb) { const w = smooth(.6, 6, ax) * smooth(15, 8, ax) * exp(-(((y - 3) / 7) ** 2)) * smooth(113, 123, z); dx += sg * L.bulb * w; }
   if (L.supra) { const w = exp(-(((y - 10) / 4.5) ** 2)) * exp(-((ax / 7) ** 2)); dy += ND[1] * L.supra * w; dz += ND[2] * L.supra * w; }
   if (L.dev) dx += RS.devSkin(L.dev, x, y, z);

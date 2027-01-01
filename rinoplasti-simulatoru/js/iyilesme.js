@@ -19,7 +19,7 @@ RS.heal = (B, st, D, k) => {
   L.lid = load.map(x => x * [0, 2.3, .8, 0, 0][k]);
   const br = load.map(x => min(1.1, x * [0, 1.1, .78, 0, 0][k])), look = { br, age: k > 1 ? .62 : 0, red: [.12, .55, .3, .08, 0][k] };
   /* geç yapısal değişiklikler */
-  const [pr, dg, hn] = hold(D), m0 = RS.metrics(B, L0); L.tip[2] -= G * pr * m0.proj; L.tip[1] -= G * dg * .2;
+  const [pr, dg, hn] = hold(D), m0 = RS.metrics(B, L0); L.tip[2] -= G * pr * m0.proj; L.rot -= G * dg;
   const any = st.sept.reduce((s, r) => s + RS.R.area(r), 0) < RS.R.area(B.sept0.cart) - 40, w = any ? min(D.strut.dorsal.w, D.strut.caudal.w) : 99, sad = w < 1 ? 3.4 : clamp((8 - w) * .4, 0, 2.6), coll = SD.map(sd => D.coll[sd]), roof = max(D.roof.L, D.roof.R), weak = SD.map(sd => clamp((5.8 - D.llcW[sd]) / 3.5) * (D.prot[sd] ? .3 : 1)), loose = D.placed.filter(g => !D.nS(g));
   const d0 = L0.dors; L.dors = y => d0(y) + .55 * E * smooth(44, 30, y) - G * sad * exp(-(((y - 15) / 6.5) ** 2)); if (w < 1) L.tip[2] -= 1.6 * G;
   coll.forEach((c, i) => { if (c) L.mid[i] -= 1.3 * G; }); if (roof > .6) { L.roof = G * min(2.4, roof) * .42 * [1.25, 1, .7][sk]; L.bony = L.bony.map(x => x - .3 * G * min(2.4, roof)); }

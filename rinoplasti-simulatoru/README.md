@@ -32,6 +32,21 @@ Redüksiyon çizgisi septum, kemik ve ULC'yi birlikte indirir. Osteotomi ve infr
 
 Tip ve greft yerleştirme aşamalarında dikiş, kıkırdak üzerinde kalemle çizilir: başlangıç giriş, bitiş çıkış deliğidir. Delikler sürüklenerek düzeltilir, türü ve aralığı canlı yazılır. Dikiş atılınca eğri iğne çizilen yoldan geçer, ip bağlanır. Bilinen bir sütür türüne uymayan dikiş de atılabilir; burnun biçimini değiştirmez.
 
+## Tip rotasyonu
+
+Her tip sütürünün açıya ve projeksiyona katkısı satırında yazar; dikiş atılınca nazolabial açının önceki ve yeni değeri bildirilir. Katkı, sütür çıkarılıp yeniden hesaplanarak bulunur.
+
+- Lateral krural steal: dom laterale alındıkça mm başına 3,6° ([Pedroza 2018](https://doi.org/10.1001/jamafacial.2017.2450), 323 olgu; 6. ayda 3,4°)
+- Kolumella-septal ve tip rotasyon sütürü: rotasyon, septum ısırığının krus ısırığından ne kadar sefalikte olduğundan hesaplanır. 3 mm ilerletme yaklaşık 5-9° verir; aynı düzeye konan sütür destek verir ama döndürmez. Yayınlanan artışlar 3,4° ile 11,4° arasındadır ([Aksakal 2021](https://doi.org/10.1016/j.joms.2020.09.030)). 14° üstü aşırı rotasyon uyarısı verir ([Korkmaz 2015](https://doi.org/10.1097/SCS.0000000000001366))
+- Transdomal, interdomal, medial krural ve lateral krural sütürler tek başına döndürmez ([Jang 2007](https://doi.org/10.1007/s00266-006-0109-5), [Guyuron ve Behmand 2003](https://doi.org/10.1097/01.PRS.0000076505.83375.74))
+- İlerletmenin açıya çevrilmesi, 14° eşiği ve tip öne uzadıkça açının mm başına 0,8° kapanması modelin varsayımıdır
+
+## Ben olsam ne yapardım
+
+Her aşama panelinin üstünde, vakanın ölçülerinden hesaplanan öneri: nereden girilip nereden çıkılacağı, kaç mm, neden ve beklenen etki. "Modelde göster" yeri modelde işaretler (yeşil giriş, turuncu çıkış, kırmızı kullanıcının ısırığı). Yapılanla karşılaştırma mm ve derece olarak yazılır; kapamadan sonra farklı kalan öneriler aşama aşama listelenir. Sorularda ve sınavda görünmez.
+
+Tip dikişleri o burunda denenerek seçilir: hedef açı ve projeksiyona en az girişimle ulaşan steal miktarı ve septal ısırık yeri önerilir. Seçim ölçütü modele aittir, klinik karar aracı değildir.
+
 ## Geri alma
 
 "Geri al" ve "Yinele" ameliyatın bütün aşamalarında, kısa görevlerde ve sorularda modelin sol altındadır. Düğme hangi işlemin geri alınacağını yazar. Bir aşamada birden çok işlem yapıldıysa panelin altındaki "Bu aşamayı baştan al" hepsini birden geri alır; sonraki aşamalarda yapılanlar da birlikte gider ve tek "Yinele" hepsini geri getirir. Son 20 işlem sayfa yenilense de geri alınabilir. Sorularda yanıt vermeden önceki seçim, ayar ya da işaret geri alınır.
@@ -88,6 +103,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/septum.js`: septum sırtının bistüri ve makasla düzeltilmesi, yan duvarla karşılaştırma
 - `js/kalem.js`: kalemle çizilen tek dikiş, giriş ve çıkış delikleri, iğnenin geçişi
 - `js/asama.js`: aşamada kalan işler, aşama tamamlanma bildirimi ve sonraki aşamaya geçiş
+- `js/ogut.js`: "Ben olsam ne yapardım": vakaya göre öneri, modelde gösterim, yapılanla karşılaştırma
 - `js/sutur.js`: tip sütürlerinin yakın planı, sütürsüz ve sütürlü hâl
 - `js/sinav.js`: sınav modu, plan formu ve plan puanı
 - `js/app.js`: alet davranışları, geri alma, kayıt

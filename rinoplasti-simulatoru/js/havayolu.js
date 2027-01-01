@@ -11,7 +11,7 @@ RS.airPlane = B => { const Z = B.Zd, s = clamp((Z(Y0 - 4) - Z(Y0 + 4)) / 8, .5, 
 
 /* ---- her yan için valv: açı, orta çatı onarımı, yan duvar esnekliği, nostril darlığı ---- */
 RS.airway = (B, st, D, rep) => {
-  const c = B.cs, pre = RS.casePre(c), P = RS.airPlane(B), dv = D.dv, x0 = dv ? RS.devAt(dv, P.O[2] - 3, Y0) : 0, drop = max(0, -(pre.tip[1] + D.L.tip[1]) - 1.2), r14 = RS.Rat(st, Y0), out = { P, dv, w0: r14 * .85 };
+  const c = B.cs, pre = RS.casePre(c), P = RS.airPlane(B), dv = D.dv, x0 = dv ? RS.devAt(dv, P.O[2] - 3, Y0) : 0, drop = max(0, -(pre.tip[1] + D.dd[0]) - 1.2), r14 = RS.Rat(st, Y0), out = { P, dv, w0: r14 * .85 };
   const has = (rl, sd) => D.placed.some(g => D.rol(g) === rl && D.beds[g.place.bed].s === SG[sd] && D.nS(g));
   SD.forEach((sd, i) => {
     const sg = SG[sd], why = [], m = pre.mid[i], e = x0 * sg, sp = D.spr[sd], fl = D.flp[sd]; let k = rep || (sp ? 'spr' : fl ? 'flp' : st.sep[sd] ? 'us' : ''), a = NORM + (m < 0 ? 4.5 : 1.8) * m, g = 0, gh = 3.5, comp = .8, fix = true;
