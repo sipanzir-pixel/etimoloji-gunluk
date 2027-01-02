@@ -27,7 +27,7 @@ RS.makeStep = (A, { h, btn, p }, el) => {
   const title = s => ui.stage === 5 && !A.st().ost.some(o => o.type !== 'gs') ? _t('Bu hastada osteotomi gerekmiyor') : ui.stage === 4 ? (n => _t`${n} greft hazır`)(A.st().grafts.filter(g => g.tpl && !g.gone).length) : RS.STAGES[ui.stage] + (s ? '' : _t(' aşaması')) + _t(' tamamlandı');
   return {
     /* aşama içindeki ara adım: f() sıradaki işi {t, b, f} olarak verir, iş değişince bildirim kalkar */
-    tip(f) { const q = f(); tip = q && { f, t: q.t }; A.panel(); },
+    tip(f, still) { const q = f(); tip = q && { f, t: q.t }; if (!still) A.panel(); },
     /* panelin sonundaki bölüm. Sınavda yalnızca geçiş düğmesi kalır */
     row() { if (!on()) return null; const n = next(); if (ui.mode === 'exam' || A.st().closed) return n && h('section', null, go('')); const L = RS.stepLeft(A); if (!n && L.length) return null;
       return L.length ? h('section', { cls: 'nxs' }, h('h3', null, _t`Sıradaki aşama: ${RS.STAGES[n]}`), p(_t`Bu aşamada kalan: ${L.join(', ')}.`), go('')) : h('section', { cls: 'nxs ok' }, h('h3', null, title()), p(n ? _t`Sırada ${RS.STAGES[n].toLocaleLowerCase(_t.l)} var. ${NE[n]}` : _t('Görevi bitirip puanınızı görebilirsiniz.')), go('pri')); },

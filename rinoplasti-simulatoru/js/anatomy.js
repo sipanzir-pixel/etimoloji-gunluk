@@ -159,7 +159,7 @@ RS.septumBase = B => {
 };
 /* L-strut genişlikleri: kalan kıkırdağın dorsal/kaudal kenara dik ölçümü */
 RS.strut = (sep, regs) => {
-  const inside = (x, y) => regs.some(r => RS.R.has(r, x, y)), meas = (path, dir) => { let m = 99, at = null; const P = RS.R.resample(path, 1.2); for (let i = 2; i < P.length - 2; i++) { const a = P[i - 1], b = P[i + 1], tx = b[0] - a[0], ty = b[1] - a[1], l = hypot(tx, ty); let nx = -ty / l * dir, ny = tx / l * dir, s = null, k = .1; for (; k < 5 && s === null; k += .2) if (inside(P[i][0] + nx * k, P[i][1] + ny * k)) s = k; if (s === null) { return { w: 0, at: P[i] }; } let e = s; while (e < 34 && inside(P[i][0] + nx * e, P[i][1] + ny * e)) e += .25; if (e - s < m) { m = e - s; at = P[i]; } } return { w: m, at }; };
+  const inside = (x, y) => regs.some(r => RS.R.has(r, x, y)), meas = (path, dir) => { let m = 99, at = null; const P = RS.R.resample(path, 1.2), L = []; /* L: her noktada kenar, içe dik yön ve genişlik */ for (let i = 2; i < P.length - 2; i++) { const a = P[i - 1], b = P[i + 1], tx = b[0] - a[0], ty = b[1] - a[1], l = hypot(tx, ty); let nx = -ty / l * dir, ny = tx / l * dir, s = null, k = .1; for (; k < 5 && s === null; k += .2) if (inside(P[i][0] + nx * k, P[i][1] + ny * k)) s = k; if (s === null) { if (m > 0) { m = 0; at = P[i]; } L.push({ p: P[i], n: [nx, ny], s: 0, e: 0, w: 0 }); continue; } let e = s; while (e < 34 && inside(P[i][0] + nx * e, P[i][1] + ny * e)) e += .25; L.push({ p: P[i], n: [nx, ny], s, e, w: e - s }); if (e - s < m) { m = e - s; at = P[i]; } } return { w: m, at, L, P }; };
   const D = sep.dorsal.filter(p => p[1] < 26 && p[1] > 11), C = sep.caudal.filter(p => p[1] < 5 && p[1] > -6);
   return { dorsal: meas(D, -1), caudal: meas(C, -1) };
 };

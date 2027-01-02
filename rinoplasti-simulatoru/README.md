@@ -18,6 +18,10 @@ Eğitim amaçlıdır. Gerçek hasta için planlama ya da klinik karar aracı de�
 
 "Nasıl yapılır" düğmesi sıradaki hareketi model üzerinde gösterir, vakayı değiştirmez.
 
+### Alt başlıklar
+
+Her aşama kendi içinde küçük bölümlere ayrılır; panel yalnız seçili bölümü gösterir. Geniş ekranda bölümler sol listede etkin aşamanın altında, telefonda panelin üstünde durur. İçi boş halka yapılacak işi, dolu yeşil nokta biten işi gösterir; işaretsiz bölümler isteğe bağlıdır. Aşamaya girince sıradaki ilk iş açılır. Bölüme basınca gereken alet ele gelir, alet seçince ilgili bölüm açılır. Uzun açıklamalar ve kaynaklar "Ayrıntı" altında, öneriler tek satır olarak kapalı durur. Vaka ve soru listesi de aynı düzendedir.
+
 ## İnfraktür
 
 Mobil kemik tek blok kaymaz; parmağın bastığı uç daha çok mediale gelir. Üstten itince üst uç çok, alt uç az kayar: açık çatı kapanır, taban ve valv daha az daralır. Kemik, infraktür aletiyle modelde sürüklenir ya da panelden üstten, ortadan, alttan itilir; üst ve alt ucun kayması ayrı kaydırıcılardadır.
@@ -68,6 +72,16 @@ Ameliyat sonunda septal ölü boşluk için transseptal sütür, silikon splint,
 Redüksiyon çizgisi septum, kemik ve ULC'yi birlikte indirir. Osteotomi ve infraktürden sonra yan duvarlar çökerse septum yüksek kalabilir. "Septum sırtını düzelt" bölümü septumu yan duvarlarla karşılaştırır (kırmızı yüksek, yeşil aynı düzey, mavi alçak) ve yalnız septumu indirir: bistüri kıkırdağı tek hareketle tıraşlar, makas kısa ısırıklarla ilerler ve kemik septumu da keser. Dorsum, osteotomi ve greft yerleştirme aşamalarında açılır. Septumun ayrı ve kademeli azaltılması [Rohrich 2004](https://doi.org/10.1097/01.prs.0000135861.45986.cf) komponent redüksiyonuna dayanır; 0,5 mm eşiği modelin varsayımıdır.
 
 "Düz çizgi öner", tip greftle yeniden konumlanacaksa çizgiyi tipin eski yerine değil, geleceği yere göre hesaplar.
+
+Kesi ince ayarlıdır: her geçiş sırt boyunca seçilen kalınlığı (0,2, 0,5 ya da 1 mm) alır, elin öne arkaya kayması derinliği değiştirmez. Çıkacak tabaka sürüklerken modelde görünür. "Yan duvar düzeyinde dur" açıkken kesi yan duvarın altına inmez. Supratip, orta çatı, rinion ve kemik dorsum ayrı ayrı da indirilebilir; "Serbest" seçeneği eski elle kesiyi açar.
+
+## Kalan L-strut
+
+Septum kıkırdağı kesildikten sonra dorsal ve kaudal strutun en dar yeri, ara genişlikleri ve uzunluğu doğrudan modelin üzerinde gösterilir. Panelde kalan septumun haritası, alınan kıkırdağın ölçüsü ve strut boyunca gezdirilen bir cetvel bulunur. Bistüri kıkırdağın üzerinde gezerken dorsal ya da kaudal kenara uzaklık yazar; sınavda bu uyarı ve renkler kapalıdır. Renkler: 10 mm ve üstü yeşil, 8-10 mm sarı, 8 mm altı kırmızı.
+
+## Sefalik trim yakın planı
+
+Trim, çevre dokuların kalktığı ve tek lateral krusun göründüğü yakın planda yapılır. Bırakılacak genişlik (başlangıçta 6 mm) mor çizgiyle, çıkacak şerit kırmızıyla gösterilir; bistüri çizgiye yaklaşınca üzerine oturur. Bir yan bitince öteki yana geçiş önerilir. "Genel görünüm" yakın planı kapatır.
 
 ## Tek dikiş
 
@@ -141,6 +155,8 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/logic.js`: destek, mobilite, ölçüm ve denetim kuralları
 - `js/iyilesme.js`: iyileşme süreci, geç sonuç, ameliyat notu
 - `js/olcum.js`: yüz analizi ölçümlerinin model üzerinde gösterimi
+- `js/cetvel.js`: model üzerindeki etiketler, kalan L-strutun cetveli ve haritası
+- `js/trim.js`: sefalik trim yakın planı
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
@@ -154,7 +170,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/sutur.js`: tip sütürlerinin yakın planı, sütürsüz ve sütürlü hâl
 - `js/sinav.js`: sınav modu, plan formu ve plan puanı
 - `js/app.js`: alet davranışları, geri alma, kayıt
-- `js/ui.js`: paneller ve kaynak listesi
+- `js/ui.js`: paneller, alt başlıklar ve kaynak listesi
 - `data/face.js`: yüz ağı (`tools/build_face.py` ile üretilir)
 
 ## Lisans ve atıf

@@ -19,7 +19,7 @@ RS.demo = (A, K) => {
     if (st.skin.flap < .8) return { id: 'scissors', v: 'bazal', t: _t('Burun ucundan tutup ekranda yukarı doğru sürükleyin; flep kalkar.'), P: () => { const p = [0, -3.5, 128.5]; return [p, v.mad(p, up(), 190 * px())]; } };
     return null;
   }
-  if (ui.sd && open) return A.sd.demo();
+  if (ui.sd && open) return A.sd.demo(); if (ui.tr && open) return A.tr.demo();
   if (ui.pen && open) { const f = (o, s, u, w) => v.mad(...(q => [q.p, q.n, .2])(M.anchor({ o, s, u, v: w }, D, st))); return i === 7 ? { id: 'needle', v: 'tip', t: _t('Girişten basıp çıkışa kadar çizin. Delikler uygunsa "Dikişi at" düğmesine basın.'), P: [20, 21.5, 23, 24.5, 26.4].map(u => f('llc', 'L', u, 1.2)) } : { id: 'needle', v: 'dorsum', t: _t('Bir kenardan basıp karşı kenara kadar çizin. Delikler uygunsa "Dikişi at" düğmesine basın.'), P: [f('ulc', 'L', 2.6, 14), f('ulc', 'R', -2.6, 14)] }; }
   if (i === 2) {
     if (!open) return need; const sd = ['L', 'R'].find(k => !st.sep[k]);
