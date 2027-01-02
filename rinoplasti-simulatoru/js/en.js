@@ -2050,6 +2050,7 @@ _t.D = {
 "Tip kıkırdakları": "Tip cartilages",
 "Yana çekili": "Pulled aside",
 "Saydam": "See-through",
+"Bu açıdan septumun {0} yüzü görünüyor; {1} taraf açıldı.": "From this angle you see the {0} face of the septum, so the {1} side was opened.",
 "Açık rinoplasti simülatörü": "Open rhinoplasty simulator",
 "Ses": "Sound",
 "Kaynaklar": "Sources",
