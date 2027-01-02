@@ -132,7 +132,7 @@ td.now{font-weight:600;color:#fff}
 .osl li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:15px}
 .osl small,.row small{color:var(--mut);font-size:14px}.osl i{grid-column:1/-1}.osl u{background:var(--vl)}
 .osl .lk{min-height:32px;padding:2px 0;justify-self:start}
-.sut{display:grid;grid-template-columns:1fr 44px;align-items:center;gap:4px}
+.sut{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
 .sut.on{border:1px solid var(--ac,#7a4dff);border-radius:var(--r);padding:8px 10px}.sfr{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;align-items:stretch}.sfr .lk{align-self:flex-start}#svl div{left:auto;top:auto;right:6px;bottom:6px}#svl .yel{color:#ffc65c}#svl b+span::before,#svl .yel::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:#9b78ff}#svl .yel::before{background:#ffb52e}
 .note{background:var(--s2);border-radius:var(--r);padding:12px;display:grid;gap:8px}
 .kv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mut)}.kv b{color:#fff}
@@ -270,3 +270,17 @@ h4{margin:4px 0 0;font-size:15px;font-weight:600}
 /* uyarının gösterdiği düğme */
 @keyframes bak{0%,60%{box-shadow:0 0 0 3px #b79bff}100%{box-shadow:0 0 0 3px transparent}}
 .bak{animation:bak 2.4s ease-out}
+/* yatay telefon: panel sağda tam boy, üst başlık panelin üstünde, tepsi tek satır; yükseklik modele kalır */
+@media(max-height:500px) and (min-aspect-ratio:13/10){
+body,body.wide{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(256px,36vw,340px);grid-template-areas:"n h" "m p" "f p"}
+body.wide #stages,body.wide #side{visibility:visible}body.wide footer{grid-column:auto}
+header{padding:3px 8px;border-left:1px solid var(--ln)}h1,#wide{display:none}.acts{gap:4px;overflow-x:auto;scrollbar-width:none}.acts button{padding:3px 9px;font-size:14px;flex:none;min-height:36px}
+#stages{flex-direction:row;overflow:auto hidden;padding:3px 6px;border-right:0;border-bottom:1px solid var(--ln);scrollbar-width:none}#stages button{flex:none;padding:4px 10px;min-height:36px;font-size:14px}#stages .menu{margin:0 4px 0 0}
+#side,.folded #side{height:auto;border-top:0;border-left:1px solid var(--ln)}.folded #panel{display:flex}#fold{display:none}#panel{padding:8px 12px 18px;gap:10px}h2{font-size:20px}
+#views{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;scrollbar-width:none;top:5px;left:5px;right:5px}#views button{flex:none;min-height:32px}
+#hint{display:none}#tray{padding:3px 6px}#tray button{width:auto;min-height:38px;padding:2px 9px 2px 5px;display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}#tray img,#tray svg{width:20px;height:32px;flex:none}#tray .sep{margin:4px 2px}
+#ub,#heal:not([hidden])~#ub{left:5px;bottom:5px}#ub button{min-height:36px;padding:3px 9px}#ub em{display:none}#skinl{right:5px;bottom:5px}#skinl input{width:84px;height:30px}
+#heal{left:5px;right:auto;bottom:46px;max-width:calc(100% - 10px)}#nx,#pen{bottom:46px;font-size:14px}#say{bottom:48px;padding:6px 12px;font-size:14px}#heal:not([hidden])~#say,#nx:not([hidden])~#say,#pen:not([hidden])~#say{bottom:98px}
+#tmg{top:44px}#clk{top:44px;font-size:18px}
+#panel table{font-size:13px}#panel td,#panel th{padding-right:5px}#panel .olc td:nth-child(2),#panel .olc .now,#panel .hv td:not(:first-child),#panel .hv td small{white-space:normal}#panel .olc button{font-size:13px}#panel .seg button{padding:4px 3px;font-size:13px}
+}

@@ -24,6 +24,8 @@ Mobil kemik tek blok kaymaz; parmağın bastığı uç daha çok mediale gelir. 
 
 Double osteotomide aynı yan duvara önce intermediate, sonra lateral hat konur. Medial parça ara hattan menteşelenerek çatıyı kapatır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burunda önerilir ([Bracaglia 2004](https://doi.org/10.1016/j.bjps.2003.11.008)). Parmağın yerine göre iki ucun kayma oranı modelin varsayımıdır.
 
+Low-to-low hat Webster üçgenini keser ama puan kırmaz. Üçgeni koruyan hatla karşılaştıran 46 hastalık randomize çalışmada solunum farkı bulunmadı ([Kamburoglu 2021](https://doi.org/10.1007/s00266-021-02168-9)); 37 hastanın BT ölçümünde çok alçak hattan sonra valv daralması görülmedi ([Ishida 2024](https://doi.org/10.1093/asjof/ojae079)). Modelde valvi daraltan, yan duvarın alt ucunun fazla mediale alınmasıdır.
+
 ## Kamera ve aletler
 
 Aletle çalışırken görüntü sabittir: boşa giden sürükleme kamerayı çevirmez, mukoza yırtılınca bakış değişmez. Kamera aletiyle, bakış düğmeleriyle, iki parmakla ya da tekerlekle değiştirilir; "Kamera sabit" düğmesi kilidi açar ve seçim tarayıcıda saklanır. Kamerayı siz çevirdikten sonra mukoza elevatörleri ve infraktür o açıyı geri almaz; hazır açıya bakış düğmesi döndürür. Kıkırdak yandan kesitte kesildiği için No. 15, No. 11 ve penset mukoza tünelinden o bakışa geçer.
@@ -62,6 +64,8 @@ Ameliyat sonunda septal ölü boşluk için transseptal sütür, silikon splint,
 ## Septum sırtı
 
 Redüksiyon çizgisi septum, kemik ve ULC'yi birlikte indirir. Osteotomi ve infraktürden sonra yan duvarlar çökerse septum yüksek kalabilir. "Septum sırtını düzelt" bölümü septumu yan duvarlarla karşılaştırır (kırmızı yüksek, yeşil aynı düzey, mavi alçak) ve yalnız septumu indirir: bistüri kıkırdağı tek hareketle tıraşlar, makas kısa ısırıklarla ilerler ve kemik septumu da keser. Dorsum, osteotomi ve greft yerleştirme aşamalarında açılır. Septumun ayrı ve kademeli azaltılması [Rohrich 2004](https://doi.org/10.1097/01.prs.0000135861.45986.cf) komponent redüksiyonuna dayanır; 0,5 mm eşiği modelin varsayımıdır.
+
+"Düz çizgi öner", tip greftle yeniden konumlanacaksa çizgiyi tipin eski yerine değil, geleceği yere göre hesaplar.
 
 ## Tek dikiş
 
@@ -112,6 +116,7 @@ Kapamadan sonra 1. gün, 1. hafta, 1. ay ve 1. yıl görünümleri açılır. Ma
 - Kısa görevler: yalnızca tip, septal greft alma, dorsum redüksiyonu, osteotomi ve çatı kapatma, orta çatı onarımı, eğri septum düzeltme. Hasta o aşamaya kadar hazırlanmış gelir.
 - Sorular: tip, greft, dorsum, osteotomi, septum ve hava yolu başlıklarında 63 soru. Yanıt kaydırıcıyla, seçenekle ya da model üzerinde işaretleyerek verilir; doğru durum modelde gösterilir.
 - Puan: estetik sonuç 45, yapı ve destek 35, teknik güvenlik 10, el becerisi 10. Panelin otomatik yaptığı her adım türü 2 puan düşürür.
+- Olduğu gibi bırakılan kusur puan kazandırmaz. Yapı, teknik ve el becerisi puanı, ameliyat öncesi kusurların düzelen oranıyla çarpılır (%80 düzelme tam sayılır); eksik kalanlar kayıp listesinde adıyla yazar.
 - İlerleme tarayıcıda, claude.ai içinde ayrıca kullanıcının kendi hesabında saklanır.
 
 ## Çalıştırma

@@ -183,7 +183,7 @@ RS.CANTHUS_Y = 32.5;
 /* Osteotomi şablonları — kontrol noktaları [|x|,y] */
 RS.OST = {
   hlh: { ad: 'Lateral: high-low-high', grup: 'lat', pts: [[10.7, 7.5], [12.8, 13.5], [12.2, 21], [9.6, 28], [6.6, 32.5]], not: 'Webster üçgeni korunarak apertura kenarında yüksek başlar, nazomaksiller olukta alçak ilerler, medial kantus hizasında yüksek biter.' },
-  ll: { ad: 'Lateral: low-to-low', grup: 'lat', pts: [[11.8, 3.8], [13.2, 11], [13.0, 20], [11.6, 27], [9.8, 32.5]], not: 'Boydan boya alçak seyreder. En çok mobilite ve taban daralması; geniş kemik taban için.' },
+  ll: { ad: 'Lateral: low-to-low', grup: 'lat', pts: [[11.8, 3.8], [13.2, 11], [13.0, 20], [11.6, 27], [9.8, 32.5]], not: 'Boydan boya alçak seyreder. En çok mobilite ve taban daralması; geniş kemik taban için. Webster üçgenini keser; üçgeni koruyan hatla karşılaştırıldığında solunum farkı gösterilmedi.' },
   lh: { ad: 'Lateral: low-to-high', grup: 'lat', pts: [[11.8, 3.8], [12.2, 12], [9.6, 21], [6.8, 28], [4.6, 32]], not: 'Alçak başlar, dorsuma doğru yükselerek biter. Küçük açık çatı ve orta derecede genişlik için; çoğu kez yeşil ağaç kırığıyla tamamlanır.' },
   dbl: { ad: 'Double: lateral + intermediate', grup: 'lat', pts: null, not: 'Aynı yan duvara iki paralel hat: önce intermediate, sonra lateral. Yan duvar iki parçaya ayrılır; medial parça ara hattan menteşelenip çatıyı kapatırken taban daha az daralır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burun için.' },
   inter: { ad: 'İntermediate', grup: 'lat', pts: [[7.4, 16.6], [8.4, 20], [7.8, 26], [6.6, 31.5]], not: 'Lateral hatta paralel ikinci kesi. Aşırı konveks ya da asimetrik yan duvar için, lateral osteotomiden önce yapılır.' },

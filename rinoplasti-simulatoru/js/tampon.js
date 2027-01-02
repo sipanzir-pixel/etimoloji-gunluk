@@ -15,11 +15,11 @@ RS.packIn = S => KEYS.flatMap(k => SD.filter(s => (pk(S)[k] || {})[s] === 1).map
 RS.packDone = (S, k) => SD.every(s => (pk(S)[k] || {})[s] === 2);
 const cutSept = (B, S) => S.sept.reduce((a, r) => a + RS.R.area(r), 0) < RS.R.area(B.sept0.cart) - 40;
 
-/* kapama öncesi denetime eklenen iki madde */
+/* kapama öncesi denetime eklenen iki madde. Başlıklar çevrilmez: puanlama onları Türkçe kaynağından tanır, ekrana yazılırken ağ() çevirir */
 RS.checks = (f => (B, st, D) => {
   const C = f(B, st, D), tr = RS.tears(st), op = RS.tears(st, 1), pr = RS.tearPair(st), e = pk(st).e, f1 = x => x.toFixed(1).replace('.', _t.c);
-  if (tr.length) C.push({ ok: pr ? 0 : op.length ? .6 : 1, b: _t('Septum mukozası'), t: pr ? _t('İki yanda karşılıklı, onarılmamış yırtık var; septal perforasyon riski. En az birini dikin.') : op.length ? _t`${op[0].s ? _t('Sağda') : _t('Solda')} ${f1(max(...op.map(t => t.d)))} mm yırtık açık. Karşı yaprak sağlam olduğu için risk düşük; dikmek daha güvenli.` : _t`${tr.length} yırtık dikildi.` });
-  if (cutSept(B, st) && (st.stage === 8 || st.closed)) C.push({ ok: e === 'q' || e === 's' ? 1 : e === 't' ? .6 : .4, b: _t('Septal ölü boşluk'), t: e === 'q' ? _t('Transseptal sütürle kapatıldı.') : e === 's' ? _t('Silikon splint iki yaprağı bastırıyor.') : e === 't' ? _t('Rutin tampon kanama ve hematomu önlemede sütürden üstün değil; ağrı, uyku bozukluğu ve yapışıklık daha çok.') : _t('Mukoza yaprakları arasında boşluk kaldı; septal hematom birikebilir. Transseptal sütür ya da splint koyun.') });
+  if (tr.length) C.push({ ok: pr ? 0 : op.length ? .6 : 1, b: 'Septum mukozası', t: pr ? _t('İki yanda karşılıklı, onarılmamış yırtık var; septal perforasyon riski. En az birini dikin.') : op.length ? _t`${op[0].s ? _t('Sağda') : _t('Solda')} ${f1(max(...op.map(t => t.d)))} mm yırtık açık. Karşı yaprak sağlam olduğu için risk düşük; dikmek daha güvenli.` : _t`${tr.length} yırtık dikildi.` });
+  if (cutSept(B, st) && (st.stage === 8 || st.closed)) C.push({ ok: e === 'q' || e === 's' ? 1 : e === 't' ? .6 : .4, b: 'Septal ölü boşluk', t: e === 'q' ? _t('Transseptal sütürle kapatıldı.') : e === 's' ? _t('Silikon splint iki yaprağı bastırıyor.') : e === 't' ? _t('Rutin tampon kanama ve hematomu önlemede sütürden üstün değil; ağrı, uyku bozukluğu ve yapışıklık daha çok.') : _t('Mukoza yaprakları arasında boşluk kaldı; septal hematom birikebilir. Transseptal sütür ya da splint koyun.') });
   return C;
 })(RS.checks);
 

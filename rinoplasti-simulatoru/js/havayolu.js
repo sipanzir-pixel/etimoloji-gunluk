@@ -25,7 +25,7 @@ RS.airway = (B, st, D, rep) => {
     const weak = clamp((6.2 - D.llcW[sd]) / 2.6); comp += 2.6 * weak; if (weak > .15) why.push(_t`lateral krus ${f1(D.llcW[sd])} mm kalmış`);
     if (c.yas > 45) { comp += 1; why.push(_t('yan duvar gevşek')); } if (m < -.3) comp += .5;
     const bat = has('batten', sd), lcs = has('lcs', sd), rim = has('rim', sd); comp *= (bat ? .38 : 1) * (lcs ? .5 : 1) * (rim ? .78 : 1) * (g > .5 && fix ? .85 : 1);
-    const mv = D.low[sd]; /* valvi kemiğin alt ucu daraltır */ if (mv > 2.2) { a -= (mv - 2.2) * .8; why.push(_t('kemik duvar fazla içeri alınmış')); } if (!rep && st.ost.some(o => o.sd === sd && o.grup === 'lat' && o.p > .9 && o.pts[0][1] < 5)) { a -= 1.4; why.push(_t('osteotomi Webster üçgenini geçmiş')); }
+    const mv = D.low[sd]; /* valvi kemiğin alt ucu daraltır */ if (mv > 2.2) { a -= (mv - 2.2) * .8; why.push(_t('kemik duvar fazla içeri alınmış')); } /* hattın alçak başlaması tek başına daraltmaz (RS.RF.ltl, ltl2) */
     const cs = dv ? dv.c * sg : 0; if (cs > .9) why.push(_t`kaudal septum ${f1(cs)} mm nostrile taşıyor`); if (drop > 1.5) why.push(_t('düşük tip nostrili daraltıyor'));
     out[sd] = { a: clamp(a, 1.5, 24), g, gh, k, coll: coll && k !== 'spr' && k !== 'flp', fix, comp, mv, turb: e < -1 ? .9 : 0, ext: clamp(1 - .115 * max(0, cs) - .05 * drop, .2, 1), bat, lcs, rim, why };
   }); return out;
@@ -116,7 +116,7 @@ RS.makeAir = (A, K) => {
     show(ms, still) { const u = ui.air, b0 = busy; busy = 1; wipe(); dots = []; cand = null; t0 = performance.now(); const P = cur().A.P; if (u.v === 'kesit') { const c = v.add(P.O, v.mul(P.n, 9)); A.VW.valv = { ad: _t('Valv'), t: c, az: 0, el: -Math.asin(P.t[1]), d: 104 }; if (!still) A.go('valv', ms); } else if (!still) A.go('bazal', ms); A.applyView(); A.overlay();
       tags(SD.map(sd => u.v === 'kesit' ? { sd, p: world(P, SG[sd] * 15.5, 3), t: '', s: _t`${CAP[sd]} valv açısı`, dx: SG[sd] } : { sd, p: [SG[sd] * 15, -8, 139], t: '', s: _t`${CAP[sd]} hava akımı`, dx: SG[sd] })); Z.still(); if (!u.q) A.panel(); busy = b0; },
     still() { const m = ui.air.m; frame(m === 'rest' ? ui.air.hold || 0 : calm() ? AMP[m] : 0, m === 'cottle' ? 1 : 0, .4); place(); },
-    set(o) { Object.assign(ui.air, o); const b = o.v || 'pre' in o || 'rep' in o; if (b) Z.show(o.v ? undefined : 0); else { t0 = performance.now(); Z.still(); A.panel(); } },
+    set(o) { if (!ui.air) return; Object.assign(ui.air, o); const b = o.v || 'pre' in o || 'rep' in o; if (b) Z.show(o.v ? undefined : 0); else { t0 = performance.now(); Z.still(); A.panel(); } },
     /* nefes döngüsü: hareket yalnızca inspiryumda yan duvarı içeri çeker */
     tick(t) { const u = ui.air; if (!u || document.hidden) return; place(); if (u.m === 'rest' || calm()) return; if (t - last < 32) return; last = t; const T1 = u.m === 'derin' ? 3.1 : 3.8, /* çizim saati açılış anından biraz geride olabilir */ e = max(0, t - t0) / 1000, q = e % T1 / T1, w = q < .5 ? sin(q / .5 * PI) ** .8 : 0, c = u.m === 'cottle' ? smooth(0, .5, e) : 0; frame(AMP[u.m] * w, c, e); },
     /* görünümü kapatır; refresh çağıran zaten yeniden çizer */
