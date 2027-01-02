@@ -113,7 +113,7 @@ const tools = (A, K) => {
     flap: () => { const s = A.st(); s.skin = { v: A.chain.map(() => 1), done: true, flap: 1 }; d(); },
     sep: () => { A.st().sep = { L: 1, R: 1 }; d(); },
     dors: (k = 1) => { const s = A.st(); s.plan = K.line(A.B).map(x => x * k); s.R = s.R.map((r, i) => max(r, RS.planR(s, RS.Ry(i)))); d(); },
-    muc: () => { const s = A.st(); s.mu = 1; for (const m of s.muc) m.push({ p: [[97, -2], [100, 6], [106, 14], [111, 20], [112, 6], [106, -2]], w: 27 }); },
+    muc: () => { const s = A.st(); s.mu = 1; for (const m of s.muc) m.push(...RS.mucAll()); },
     cut: (k, L, W, b) => { const s = A.st(), T = RS.TPL[k], id = s.nid++; s.grafts.push({ id, r: T.f(L || T.L, W || T.W), th: 1.3, place: null, b: b || { x: 0, y: 0, rot: 0 }, tpl: k, src: 'septum' }); return id; },
     put: (k, bed, L, W) => { const id = U.cut(k, L, W); A.place(id, bed); return id; },
     ost: (t, sds = ['L', 'R']) => { const s = A.st(), O = RS.OST[t], ids = []; for (const sd of sds) { const id = s.nid++; ids.push(id); s.ost.push({ id, sd, type: t, grup: O.grup, pts: O.pts.map(p => p.slice()), tech: 'cont', p: 0 }); } RS.fitOst(s); return ids; },

@@ -20,18 +20,20 @@ const LEFT = {
 const needOst = (A, D) => D.maxR > .3 && max(D.roof.L, D.roof.R) >= .6 || RS.goals(A.B, null).some(g => (g.k === 'wide' || g.k === 'sym') && g.p0 < .8);
 RS.stepLeft = (A, i = A.ui.stage) => LEFT[i] ? LEFT[i](A, A.st(), A.D).filter(Boolean) : [];
 RS.makeStep = (A, { h, btn, p }, el) => {
-  const ui = A.ui; let key = '', was = true, pop = false;
+  const ui = A.ui; let key = '', was = true, pop = false, tip = null;
   const on = () => ui.stage > 0 && ui.stage < 8 && !ui.menu && ui.mode !== 'quiz' && !(ui.mode === 'task' && A.E.k?.r) && !(ui.mode === 'exam' && A.X.state()?.ph !== 'op');
   const next = () => ui.mode === 'task' ? ui.allow.find(k => k > ui.stage) : ui.stage + 1;
   const go = c => { const n = next(); return n ? btn(GO[n], () => A.stage(n), c) : btn(_t('Bitir ve puanla'), A.E.finish, c); };
   const title = s => ui.stage === 5 && !A.st().ost.some(o => o.type !== 'gs') ? _t('Bu hastada osteotomi gerekmiyor') : ui.stage === 4 ? (n => _t`${n} greft hazır`)(A.st().grafts.filter(g => g.tpl && !g.gone).length) : RS.STAGES[ui.stage] + (s ? '' : _t(' aşaması')) + _t(' tamamlandı');
   return {
+    /* aşama içindeki ara adım: f() sıradaki işi {t, b, f} olarak verir, iş değişince bildirim kalkar */
+    tip(f) { const q = f(); tip = q && { f, t: q.t }; A.panel(); },
     /* panelin sonundaki bölüm. Sınavda yalnızca geçiş düğmesi kalır */
     row() { if (!on()) return null; const n = next(); if (ui.mode === 'exam' || A.st().closed) return n && h('section', null, go('')); const L = RS.stepLeft(A); if (!n && L.length) return null;
       return L.length ? h('section', { cls: 'nxs' }, h('h3', null, _t`Sıradaki aşama: ${RS.STAGES[n]}`), p(_t`Bu aşamada kalan: ${L.join(', ')}.`), go('')) : h('section', { cls: 'nxs ok' }, h('h3', null, title()), p(n ? _t`Sırada ${RS.STAGES[n].toLocaleLowerCase(_t.l)} var. ${NE[n]}` : _t('Görevi bitirip puanınızı görebilirsiniz.')), go('pri')); },
     /* modelin üstündeki bildirim: aşama bu oturumda tamamlandığı anda çıkar */
-    sync() { const k = [ui.mode, A.B.cs.id, ui.stage].join(), use = on() && ui.mode !== 'exam' && !A.st().closed, done = use && !RS.stepLeft(A).length; if (k !== key) { key = k; pop = false; } else if (use && done && !was && ui.stage !== 4) pop = true; if (use) { if (!done) pop = false; was = done; }
-      const show = pop && use && !ui.air && !ui.sf && !ui.sd && !ui.pen && !ui.before && !ui.cmp && ui.peek === null; el.hidden = !show; if (show) el.replaceChildren(h('b', null, title(1)), go('pri'), btn('×', () => { pop = false; el.hidden = true; }, 'x', { 'aria-label': _t('Bildirimi kapat') })); }
+    sync() { const k = [ui.mode, A.B.cs.id, ui.stage].join(), use = on() && ui.mode !== 'exam' && !A.st().closed, done = use && !RS.stepLeft(A).length; if (k !== key) { key = k; pop = false; tip = null; } else if (use && done && !was && ui.stage !== 4) pop = true; if (use) { if (!done) pop = false; was = done; }
+      const show = pop && use && !ui.air && !ui.sf && !ui.sd && !ui.pen && !ui.before && !ui.cmp && ui.peek === null; const m = !show && tip && use && !ui.air && !ui.sd && !ui.before && ui.peek === null ? tip.f() : null; if (tip && !show && (!m || m.t !== tip.t)) tip = null; el.hidden = !show && !tip; if (!show && tip) el.replaceChildren(h('b', null, m.t), btn(m.b, () => { tip = null; m.f(); }, 'pri'), btn('×', () => { tip = null; el.hidden = true; }, 'x', { 'aria-label': _t('Bildirimi kapat') })); if (show) el.replaceChildren(h('b', null, title(1)), go('pri'), btn('×', () => { pop = false; el.hidden = true; }, 'x', { 'aria-label': _t('Bildirimi kapat') })); }
   };
 };
 }

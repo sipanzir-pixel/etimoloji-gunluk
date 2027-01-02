@@ -32,14 +32,14 @@ RS.demo = (A, K) => {
     return { id: 'rasp', v: 'dyan', t: _t('Kemik dorsum üzerinde ileri geri sürükleyin; her geçiş ince bir tabaka alır.'), P: () => [25, 36, 25, 36, 25].map(y => [1.6, y, D.Zn(y) + .2]) };
   }
   if (i === 3) {
-    if (!open) return need; const mid = (z, y) => [1.7, y, z];
+    if (!open) return need; const sx = ui.view === 'sagittal' ? A.sx() : 1, mid = (z, y) => [1.7 * sx, y, z];
     if (K.exposure() < .6) { if (A.mz.why()) return { t: A.mz.why() + _t(' Paneldeki düğmeyi kullanın.') }; const s = K.exposure(0) < .6 ? 0 : 1; if (!ui.mz || ui.mz.s !== s) A.go('ust', 0, s ? 'R' : 'L'); return A.mz.demo(); }
     const free = st.sept.filter(r => !A.strutPiece(r)).sort((a, b) => R.area(b) - R.area(a))[0];
     if (free) { const o = R.obb(free).c; return { id: 'forceps', v: 'sagittal', taps: 1, t: _t('Serbest kıkırdağa bir kez dokunun; greft masasına gider.'), P: [mid(...o), mid(...o)] }; }
-    if (B.dev) { const on = (z, y, a = 1.3) => [a + max(0, RS.devAt(D.dv, z, y)), y, z];
+    if (B.dev) { const on = (z, y, a = 1.3) => [sx * (a + max(0, sx * RS.devAt(D.dv, z, y))), y, z];
       if (!K.freed()) return { id: 'freer', v: 'sagittal', t: _t('Freer ucunu septumun alt kenarında, mor hat boyunca önden arkaya sürükleyin; kıkırdak maksiller krestten ve spinadan ayrılır.'), P: K.CR.filter((_, k) => k % 3 === 0).map(q => on(...q)) };
       if (D.trim < 1.2) return { id: 'blade15', v: 'sagittal', t: _t('Alt kenarın 2-3 mm üstünden, kaudal kenardan arkaya doğru kesin. Ayrılan şeridi sonra pensetle alın.'), P: R.resample(K.trimP(), 1.2).map(q => on(...q)) };
-      if (!D.ans) { const q = K.sePt(); return { id: 'needle', v: 'sagittal', taps: 1, t: _t('Kaudal septumun alt köşesinden girin, anterior nazal spinadan çıkın. Septum orta hatta sabitlenir.'), P: [on(q.u, q.v), [1.3, RS.ANS[1], RS.ANS[2]]] }; } }
+      if (!D.ans) { const q = K.sePt(); return { id: 'needle', v: 'sagittal', taps: 1, t: _t('Kaudal septumun alt köşesinden girin, anterior nazal spinadan çıkın. Septum orta hatta sabitlenir.'), P: [on(q.u, q.v), [1.3 * sx, RS.ANS[1], RS.ANS[2]]] }; } }
     if (!st.grafts.some(g => g.src === 'septum' && R.area(g.r) > 90)) return { id: 'blade15', v: 'sagittal', t: _t('Rehber hattı izleyerek tek parça kesin. Hattın iki ucu septumun kenarına ulaşmalı, yoksa parça bağlı kalır.'), P: () => { const P = K.guideP(ui.guide || 12); return P && P.filter((_, k) => k % 3 === 0 || k === P.length - 1); } };
     return { id: 'forceps', t: _t('Greft alındı. Sırada greft masası var.') };
   }
