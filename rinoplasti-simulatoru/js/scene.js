@@ -60,6 +60,8 @@ RS.makeScene = (T, X, canvas, B, lite) => {
   cam.up.set(0, 1, 0);
   const place = () => { const e = clamp(rig.el, -1.45, 1.45); cam.position.set(rig.t[0] + rig.d * cos(e) * sin(rig.az), rig.t[1] + rig.d * sin(e), rig.t[2] + rig.d * cos(e) * cos(rig.az)); cam.lookAt(...rig.t); head.position.copy(cam.position); head.position.y += rig.d * .3; head.position.z += rig.d * .2; head.target.position.set(...rig.t); cam.updateMatrixWorld(); };
   const go = (o, ms = 900) => { const f = { t: rig.t.slice(), az: rig.az, el: rig.el, d: rig.d }; if (!ms) { Object.assign(rig, { t: o.t || rig.t, az: o.az ?? rig.az, el: o.el ?? rig.el, d: o.d ?? rig.d, g: null }); place(); return; } rig.g = { f, o: { t: o.t || f.t, az: o.az ?? f.az, el: o.el ?? f.el, d: o.d ?? f.d }, a: performance.now(), ms }; };
+  /* süren geçişi son hâline getirir; görüntü belirgin kaydıysa true döner */
+  const finish = () => { if (!rig.g) return false; const { o, a, ms } = rig.g; rig.g = null; go(o, 0); return performance.now() - a < ms * .86; };
   const step = now => { if (rig.g) { const k = clamp((now - rig.g.a) / rig.g.ms), e = k * k * (3 - 2 * k), { f, o } = rig.g; rig.t = v.mix(f.t, o.t, e); rig.az = lerp(f.az, o.az, e); rig.el = lerp(f.el, o.el, e); const far = hypot(...v.sub(f.t, o.t)) * .35 * sin(PI * e); rig.d = lerp(f.d, o.d, e) + far; if (k >= 1) rig.g = null; place(); return true; } return false; };
   /* --- son işlem --- */
   let comp = null, ao = null;
@@ -68,6 +70,6 @@ RS.makeScene = (T, X, canvas, B, lite) => {
   const size = (w, h, pr) => { r.setPixelRatio(pr); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (comp) { comp.setPixelRatio(pr); comp.setSize(w, h); } };
   const render = () => comp ? comp.render() : r.render(s, cam);
   place();
-  return { get ao() { return ao; }, room: () => [...room, ...tray], green, head, r, s, cam, rig, go, step, place, size, render, det, key, TR, BD, tray, layInstruments, coarse, setLite: on => { if (on) comp = null; else { lite = false; build(); } }, get lite() { return !comp; } };
+  return { get ao() { return ao; }, room: () => [...room, ...tray], green, head, r, s, cam, rig, go, finish, step, place, size, render, det, key, TR, BD, tray, layInstruments, coarse, setLite: on => { if (on) comp = null; else { lite = false; build(); } }, get lite() { return !comp; } };
 };
 }

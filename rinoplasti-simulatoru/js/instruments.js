@@ -3,7 +3,7 @@
 const { PI, sin, cos } = Math;
 RS.makeInstruments = T => {
   const V2 = (x, y) => new T.Vector2(x, y), V3 = (x, y, z = 0) => new T.Vector3(x, y, z);
-  const st = new T.MeshStandardMaterial({ color: '#d3d7da', metalness: 1, roughness: .2, envMapIntensity: 1.25 }), sat = new T.MeshStandardMaterial({ color: '#bcc2c6', metalness: 1, roughness: .38, envMapIntensity: 1.15 });
+  const /* mat çelik: karanlık yönü yansıtınca kararmasın diye bir bölümü dağınık yansır */ st = new T.MeshStandardMaterial({ color: '#d3d7da', metalness: .78, roughness: .24, envMapIntensity: 1.3 }), sat = new T.MeshStandardMaterial({ color: '#b9c0c4', metalness: .58, roughness: .42, envMapIntensity: 1.3, emissive: '#8a9499', emissiveIntensity: .2 });
   const gold = new T.MeshStandardMaterial({ color: '#d2ab4e', metalness: 1, roughness: .26, envMapIntensity: 1.2 }), dark = new T.MeshStandardMaterial({ color: '#23282b', roughness: .55 }), wht = new T.MeshStandardMaterial({ color: '#e9ecea', roughness: .45 }), thread = new T.MeshStandardMaterial({ color: '#6a55c9', roughness: .5 }), blue = new T.MeshStandardMaterial({ color: '#2c6fae', roughness: .5 });
   const G = () => new T.Group(), add = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const k = new T.Mesh(geo, m); k.position.set(x, y, z); k.rotation.set(rx, ry, rz); k.castShadow = true; g.add(k); return k; };
   const lathe = p => new T.LatheGeometry(p.map(q => V2(q[0], q[1])), 24);

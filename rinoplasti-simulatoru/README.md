@@ -24,6 +24,12 @@ Mobil kemik tek blok kaymaz; parmağın bastığı uç daha çok mediale gelir. 
 
 Double osteotomide aynı yan duvara önce intermediate, sonra lateral hat konur. Medial parça ara hattan menteşelenerek çatıyı kapatır. Kalın maksiller çıkıntı, belirgin asimetri ve çok geniş burunda önerilir ([Bracaglia 2004](https://doi.org/10.1016/j.bjps.2003.11.008)). Parmağın yerine göre iki ucun kayma oranı modelin varsayımıdır.
 
+## Kamera ve aletler
+
+Aletle çalışırken görüntü sabittir: boşa giden sürükleme kamerayı çevirmez, mukoza yırtılınca bakış değişmez. Kamera aletiyle, bakış düğmeleriyle, iki parmakla ya da tekerlekle değiştirilir; "Kamera sabit" düğmesi kilidi açar ve seçim tarayıcıda saklanır.
+
+Alet uçta dokuya değer, sapı görünen dokulara girmeyen en yakın yöne çevrilir. Septum tünelinde sap, septum ile ULC kenarı arasındaki ağızdan çıkar; çift hook ULC'nin serbest kenarını kavrar. Kameranın önüne gelen alet gizlenir.
+
 ## Mukoza elevasyonu
 
 "Yukarıdan" bakışı ayrılmış ULC'lerin arasından septuma bakar; ULC hook ile yana çekilir, mukoza kalktıkça tünel açılır. Cottle ya da Freer ucu imleci biraz geriden izler. İmleç ile uç arasındaki fark dokudaki gerginliktir ve ucun yanındaki göstergede yazar; sınırı aşınca mukoza yırtılır. Sınır maksiller krestte, kemik-kıkırdak birleşiminde ve eğri yüzde düşer, septal infiltrasyonla yükselir. İki yan ayrı kaldırılır; kıkırdak, iki yaprak da kalkmadan kesilmez. ULC ayrılmadıysa kaudal yoldan, yandan kesitte çalışılır. Yırtığın "Göster" düğmesi kamerayı yırtığın açıkta kaldığı yöne çevirir; böyle bir yön yoksa yeri kesikli halkayla işaretlenir.
@@ -121,6 +127,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
+- `js/alet.js`: aletin dokuya girmeyen duruşu, görünen yüzeylerin ızgarası
 - `js/mukoza.js`: yukarıdan bakış, mukoza elevasyonu, yırtık ve onarımı
 - `js/tampon.js`: burun içi tampon takvimi, koyma ve çıkarma, sayım, ölü boşluk
 - `js/septum.js`: septum sırtının bistüri ve makasla düzeltilmesi, yan duvarla karşılaştırma
