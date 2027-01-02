@@ -265,3 +265,5 @@ h4{margin:4px 0 0;font-size:15px;font-weight:600}
 .tkv b{font-weight:600}.tkv em{font-style:normal;font-size:14px;color:var(--mut)}.tkv .in em{color:var(--mid)}.tkv .ok em{color:var(--ok)}
 .tkv span{grid-column:1/-1;font-size:14px;color:var(--mut)}
 #panel section.warn>h3{color:var(--mid)}
+/* en dar ekranda başlık iki satırda kalır */
+@media(max-width:380px){h1{font-size:15px}}

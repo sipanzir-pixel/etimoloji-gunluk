@@ -30,6 +30,12 @@ Aletle çalışırken görüntü sabittir: boşa giden sürükleme kamerayı çe
 
 Alet uçta dokuya değer, sapı görünen dokulara girmeyen en yakın yöne çevrilir. Septum tünelinde sap, septum ile ULC kenarı arasındaki ağızdan çıkar; çift hook ULC'nin serbest kenarını kavrar. Kameranın önüne gelen alet gizlenir.
 
+## İngilizce arayüz
+
+Sağ üstteki "English" düğmesi bütün arayüzü İngilizceye, aynı yerdeki "Türkçe" düğmesi geri çevirir. Sayfa yenilenmez; ameliyat, geri alma geçmişi, bakış ve süren soru, görev ya da sınav yerinde kalır. Seçim tarayıcıda saklanır. Ameliyat notu da seçili dilde yazılır, İngilizcede ondalık ayırıcı noktadır.
+
+Kaynak metin Türkçedir. Kodda ekrana yazılan metin `_t('…')` ya da `` _t`… ${x} …` `` ile verilir, karşılığı `js/en.js` sözlüğündedir; yeni bir metin eklenince sözlüğe de bir satır eklenir. Açılışta bir kez kurulan tablolar (vakalar, aletler, sorular) Türkçe saklanır ve ekrana yazıldıkları anda çevrilir.
+
 ## Mukoza elevasyonu
 
 "Yukarıdan" bakışı ayrılmış ULC'lerin arasından septuma bakar; ULC hook ile yana çekilir, mukoza kalktıkça tünel açılır. Cottle ya da Freer ucu imleci biraz geriden izler. İmleç ile uç arasındaki fark dokudaki gerginliktir ve ucun yanındaki göstergede yazar; sınırı aşınca mukoza yırtılır. Sınır maksiller krestte, kemik-kıkırdak birleşiminde ve eğri yüzde düşer, septal infiltrasyonla yükselir. İki yan ayrı kaldırılır; kıkırdak, iki yaprak da kalkmadan kesilmez. ULC ayrılmadıysa kaudal yoldan, yandan kesitte çalışılır. Yırtığın "Göster" düğmesi kamerayı yırtığın açıkta kaldığı yöne çevirir; böyle bir yön yoksa yeri kesikli halkayla işaretlenir.
@@ -116,6 +122,8 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 
 ## Dosyalar
 
+- `js/dil.js`: dil düğmesi, metin çevirisi, sayı biçimi
+- `js/en.js`: Türkçe-İngilizce sözlük
 - `js/core.js`: matematik, 2B bölge kesme, doku gölgelendirici
 - `js/anatomy.js`: vakalar, kıkırdak ve kemik geometrisi, osteotomi hatları, greft yatakları ve şablonları
 - `js/instruments.js`: alet modelleri

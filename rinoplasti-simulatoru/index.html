@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Açık rinoplasti simülatörü</title>
-<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Eğri septumda septoplasti yapılır, spreader greft ile spreader flep karşılaştırılır, internal valv kesiti ve inspiryumda yan duvar hareketi izlenir. Kapamadan sonra iyileşme süreci 1. günden 1. yıla kadar izlenir, önce ve sonra karşılaştırılır, ameliyat notu kopyalanır. Her aşamada &quot;Ben olsam ne yapardım&quot; önerisi dikişin, kesinin ve greftin yerini modelde gösterir, yapılanla karşılaştırır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler, süreli ve ipucusuz sınav modu, model üzerinde yanıtlanan tip, greft, dorsum, osteotomi ve hava yolu soruları vardır. Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
+<meta name="claude:search" content="Etkileşimli 3B açık rinoplasti simülatörü. Ameliyat masasında bistüri, elevatör, osteotom ve portegü gibi aletlerle insizyon, flep, dorsal redüksiyon, septal kıkırdak grefti alma ve şekillendirme, osteotomi seçimi, greft yerleştirme, tip sütürleri ve kapama yapılır. Eğri septumda septoplasti yapılır, spreader greft ile spreader flep karşılaştırılır, internal valv kesiti ve inspiryumda yan duvar hareketi izlenir. Kapamadan sonra iyileşme süreci 1. günden 1. yıla kadar izlenir, önce ve sonra karşılaştırılır, ameliyat notu kopyalanır. Her aşamada &quot;Ben olsam ne yapardım&quot; önerisi dikişin, kesinin ve greftin yerini modelde gösterir, yapılanla karşılaştırır. Vaka sonunda ameliyat 100 üzerinden puanlanır; hazır ve rastgele vakalar, tek aşamalık kısa görevler, süreli ve ipucusuz sınav modu, model üzerinde yanıtlanan tip, greft, dorsum, osteotomi ve hava yolu soruları vardır. Arayüz tek düğmeyle İngilizceye çevrilir (English interface). Koyu cerrahi yeşil, ameliyathane görünümünde bir eğitim aracıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
@@ -14,6 +14,7 @@
 <header>
   <h1>Açık rinoplasti simülatörü</h1>
   <div class="acts">
+    <button id="lang" type="button" lang="en" translate="no" aria-label="Switch the interface to English">English</button>
     <button id="wide" type="button" aria-pressed="false">Geniş ekran</button>
     <button id="sound" type="button" aria-pressed="true">Ses</button>
     <button id="qual" type="button">Hızlı görüntü</button>
@@ -51,6 +52,7 @@
   <h3>Kontroller</h3>
   <p>Seçili aletle dokunun üzerinde sürükleyin. Aletle çalışırken görüntü sabittir; çevirmek için Kamera aletini seçin. Sol alttaki "Kamera sabit" düğmesi kilidi açar, o zaman boş alanda sürüklemek de kamerayı çevirir. İki parmak, sağ tuş ya da Shift kaydırır; tekerlek yaklaştırır. Ne yapacağınızı görmek için paneldeki "Nasıl yapılır" düğmesine basın; aletin hareketi model üzerinde gösterilir.</p>
   <p>Klavye: 1-9 aşamalar, N nasıl yapılır, P geniş ekran, K önce ve sonra karşılaştırması, boşluk tokmak, Ctrl+Z geri al, Ctrl+Y yinele. Geri al düğmesi her modülde modelin sol altındadır; bir aşamayı tümden geri almak için o aşamanın panelindeki "Bu aşamayı baştan al" düğmesini kullanın.</p>
+  <p>Arayüz dili sağ üstteki "English" düğmesiyle değişir; ameliyat olduğu yerden sürer.</p>
   <h3>Mukoza elevasyonu</h3>
   <p>"Yukarıdan" bakışta ucu dorsal kenardan sokup kısa ve yavaş ilerleyin. Uç imleci biraz geriden izler; aradaki fark dokudaki gerginliktir ve göstergede yazar. Sınır aşılınca mukoza yırtılır. Maksiller krest, kemik birleşimi ve eğri yüz daha kolay yırtılır; septal infiltrasyon sınırı yükseltir. Kuvvet sınırları modelin varsayımıdır.</p>
   <h3>Burun içi tampon</h3>
@@ -73,6 +75,8 @@
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
 <script src="data/face.js"></script>
+<script src="js/dil.js"></script>
+<script src="js/en.js"></script>
 <script src="js/core.js"></script>
 <script src="js/anatomy.js"></script>
 <script src="js/instruments.js"></script>
