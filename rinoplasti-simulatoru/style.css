@@ -267,3 +267,6 @@ h4{margin:4px 0 0;font-size:15px;font-weight:600}
 #panel section.warn>h3{color:var(--mid)}
 /* en dar ekranda başlık iki satırda kalır */
 @media(max-width:380px){h1{font-size:15px}}
+/* uyarının gösterdiği düğme */
+@keyframes bak{0%,60%{box-shadow:0 0 0 3px #b79bff}100%{box-shadow:0 0 0 3px transparent}}
+.bak{animation:bak 2.4s ease-out}

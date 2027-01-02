@@ -28,7 +28,9 @@ Double osteotomide aynı yan duvara önce intermediate, sonra lateral hat konur.
 
 Aletle çalışırken görüntü sabittir: boşa giden sürükleme kamerayı çevirmez, mukoza yırtılınca bakış değişmez. Kamera aletiyle, bakış düğmeleriyle, iki parmakla ya da tekerlekle değiştirilir; "Kamera sabit" düğmesi kilidi açar ve seçim tarayıcıda saklanır.
 
-Alet uçta dokuya değer, sapı görünen dokulara girmeyen en yakın yöne çevrilir. Septum tünelinde sap, septum ile ULC kenarı arasındaki ağızdan çıkar; çift hook ULC'nin serbest kenarını kavrar. Kameranın önüne gelen alet gizlenir.
+Aletin ucu dokuya değer. Sapın yönü alete ve bakışa göre sabittir, parmak gezerken değişmez: çoğu alet sağ alttan tutulur, raspa ve Rubin dorsum ekseninde durur, osteotom hattın genel gidişini izler. Septum tünelinde sap hep septum ile ULC kenarı arasındaki ağızdan çıkar; çift hook ULC'nin serbest kenarını kavrar. Uçtan sonra sap dokunun önünde çizilir, böylece içinden geçiyor gibi görünmez. Kameranın önüne gelen alet gizlenir.
+
+Raspa düz ve serttir: 11 mm'lik yüzeyi kemiğin çıkıntılarına oturur, yalnız değdiği yeri inceltir ve çukur kazmaz. Her hareketten sonra alınan miktarı ve çizgiye kalanı yazar. Cilt, dar iskelet çentiklerinin üstünden köprü kurar.
 
 ## İngilizce arayüz
 
@@ -135,7 +137,7 @@ Sonra `http://localhost:8000` adresine gidin. three.js 0.170.0 ve clipper-lib 6.
 - `js/havayolu.js`: internal valv kesiti, nefes hareketi, hava akımı tahmini
 - `js/rehber.js`: "Nasıl yapılır" gösterimlerinin adımları
 - `js/egitim.js`: puanlama, ilerleme kaydı, kısa görevler, soru bankası
-- `js/alet.js`: aletin dokuya girmeyen duruşu, görünen yüzeylerin ızgarası
+- `js/alet.js`: aletin sabit duruşu, sapın dokunun önünde çizilmesi
 - `js/mukoza.js`: yukarıdan bakış, mukoza elevasyonu, yırtık ve onarımı
 - `js/tampon.js`: burun içi tampon takvimi, koyma ve çıkarma, sayım, ölü boşluk
 - `js/septum.js`: septum sırtının bistüri ve makasla düzeltilmesi, yan duvarla karşılaştırma

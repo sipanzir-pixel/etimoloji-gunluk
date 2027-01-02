@@ -17,6 +17,8 @@ RS.PLANY = [36, 29.5, 23, 16, 9];
 RS.planR = (st, y) => max(0, RS.curve(-y, RS.PLANY.map(q => -q), st.plan) * smooth(43, 36, y) * smooth(4.5, 9, y));
 RS.Rat = (st, y) => { const u = clamp((y - Y0) / DY, 0, NR - 1.001), i = u | 0; return lerp(st.R[i], st.R[i + 1], u - i); };
 RS.Ry = i => Y0 + i * DY;
+/* raspa geçişi: 11 mm'lik düz yüzey, altındaki kemik profilinin en çıkıntılı iki noktasına oturur ve yalnız değdiği yeri inceltir. Çukur derinleşmez, kenarları iner */
+RS.raspAt = (B, st, y) => { const P = []; for (let i = 0; i < NR; i++) { const Y = RS.Ry(i); if (Y >= 20.5 && Y <= 46.5 && abs(Y - y) <= 5.5) P.push([Y, B.Zd(Y) - st.R[i], i]); } if (P.length < 3) return 0; const H = []; for (const q of P) { while (H.length > 1) { const a = H[H.length - 2], b = H[H.length - 1]; if ((b[0] - a[0]) * (q[1] - a[1]) >= (b[1] - a[1]) * (q[0] - a[0])) H.pop(); else break; } H.push(q); } let k = 1; while (k < H.length - 1 && H[k][0] < y) k++; const a = H[k - 1], b = H[k], m = (b[1] - a[1]) / (b[0] - a[0]); let mx = 0; for (const [Y, z, i] of P) { const g = max(0, a[1] + m * (Y - a[0]) - z), d = .03 * exp(-((g / .3) ** 2)) * smooth(20.5, 22.5, Y) * smooth(46.5, 44, Y); st.R[i] = min(7, st.R[i] + d); mx = max(mx, d); } return mx; };
 /* yalnız septum sırtından alınan ek kıkırdak (mm). st.Rs toplam septum azaltmasını tutar: sonradan kemik ve ULC de indirilirse fark kendiliğinden kapanır */
 RS.Rsx = (st, y) => { if (!st.Rs || y <= Y0 || y >= 48) return 0; const u = clamp((y - Y0) / DY, 0, NR - 1.001), i = u | 0; return max(0, lerp(st.Rs[i], st.Rs[i + 1], u - i) - RS.Rat(st, y)); };
 /* yan duvarın (kaudalde ULC, kranialde kemik) septuma komşu üst kenarı */
@@ -137,7 +139,9 @@ RS.derive = (B, st) => {
   /* kalın cilt tip ayrıntısını örter, ince cilt gösterir */ L.define *= [1.2, 1, .7][RS.cilt(B.cs)]; L.facet = clamp(-L.bulb, 0, 3) * [.52, .44, .32][RS.cilt(B.cs)];
   /* septum yan duvardan yüksekken cilt septuma, alçakken yan duvar kenarlarına yaslanır */
   const sunk = y => { const e = D.ex(y); if (e < .01) return 0; const p = clamp(D.Zn(y) - (RS.wallTop(D, 'L', y) + RS.wallTop(D, 'R', y)) / 2, 0, e); return .8 * p + .4 * (e - p); };
-  L.dors = y => { let d = -.8 * RS.Rat(st, y) - (st.Rs ? sunk(y) : 0); for (const [a, b, t] of on) d += t * .85 * smooth(a - 2, a + 2, y) * smooth(b + 2, b - 2, y); return d; };
+  /* cilt iskelet basamağının üstünden köprü kurar; 3-4 mm'den dar çentiği olduğu gibi göstermez */
+  const RD = st.R.map((_, i) => { let a = 0, w = 0; for (let k = -6; k <= 6; k++) { const j = i + k; if (j < 0 || j >= NR) continue; const g = exp(-((k / 3.4) ** 2)); a += g * st.R[j]; w += g; } return a / w; }), RdAt = y => { const u = clamp((y - Y0) / DY, 0, NR - 1.001), i = u | 0; return lerp(RD[i], RD[i + 1], u - i); };
+  L.dors = y => { let d = -.8 * RdAt(y) - (st.Rs ? sunk(y) : 0); for (const [a, b, t] of on) d += t * .85 * smooth(a - 2, a + 2, y) * smooth(b + 2, b - 2, y); return d; };
   /* nazolabial açı = ameliyat öncesi açı + rotasyon. Tip öne uzadıkça kolumella yatıklaşır ve açı az kapanır (mm başına 0,8 derece, modelin varsayımı);
      transdomal sütürün kendi rotasyonu anlamlı değildir (Jang 2007). Alan, bu açıyı verecek biçimde iki adımda ayarlanır. */
   { const n0 = B.nla0 = B.nla0 ?? RS.metrics(B, null).nla; L.rot += .6 * av - .8 * L.tip[2]; D.rot.nla = L.rot; for (let i = 0, g = n0 + L.rot; i < 2; i++) L.rot += g - RS.metrics(B, L).nla; }
