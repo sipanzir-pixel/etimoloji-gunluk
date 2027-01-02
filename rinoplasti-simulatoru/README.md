@@ -30,7 +30,7 @@ Aletle çalışırken görüntü sabittir: boşa giden sürükleme kamerayı çe
 
 Aletin ucu dokuya değer. Sapın yönü alete ve bakışa göre sabittir, parmak gezerken değişmez: çoğu alet sağ alttan tutulur, raspa ve Rubin dorsum ekseninde durur, osteotom hattın genel gidişini izler. Septum tünelinde sap hep septum ile ULC kenarı arasındaki ağızdan çıkar; çift hook ULC'nin serbest kenarını kavrar. Uçtan sonra sap dokunun önünde çizilir, böylece içinden geçiyor gibi görünmez. Kameranın önüne gelen alet gizlenir.
 
-Raspa düz ve serttir: 11 mm'lik yüzeyi kemiğin çıkıntılarına oturur, yalnız değdiği yeri inceltir ve çukur kazmaz. Her hareketten sonra alınan miktarı ve çizgiye kalanı yazar. Cilt, dar iskelet çentiklerinin üstünden köprü kurar.
+Raspa düz ve serttir: 11 mm'lik yüzeyi kemiğin çıkıntılarına oturur, yalnız değdiği yeri inceltir, dar çentik açmaz. Aynı yerde uzun süre sürtülürse o bölge yine alçalır. Her hareketten sonra alınan miktarı ve çizgiye kalanı yazar. Cilt, dar iskelet çentiklerinin üstünden köprü kurar.
 
 ## İngilizce arayüz
 
